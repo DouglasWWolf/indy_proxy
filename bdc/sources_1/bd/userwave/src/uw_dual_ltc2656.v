@@ -115,8 +115,8 @@ assign command_list_1[7] = {DAC_SET_AND_OUTPUT_ALL, 4'd7, r_dac_values_1[7]};
 
 
 //=============================================================================
-// This is an ultra-simple bit-banged SPI where every state of the csld, sck,
-// and mosi pins lasts for two clock cycles.
+// This is an ultra-simple bit-banged SPI where every state of the sck and mosi
+// pins lasts for two clock cycles.
 //
 // To use it, load the two 24-bit output values into pending[0] and pending[1]
 // then strobe "bitbang_stb" high for a single cycle.   When "bitbang_idle" 
@@ -130,7 +130,7 @@ reg[23:0] pending[0:1];
 reg       bitbang_stb;
 wire      bitbang_idle;
 //-----------------------------------------------------------------------------
-reg[6:0]   bbsm_state;
+reg[7:0]   bbsm_state;
 localparam BBSM_IDLE   = 1;
 localparam BBSM_LOOP   = 2;
 localparam BBSM_STATE2 = 4;
@@ -138,6 +138,7 @@ localparam BBSM_STATE3 = 8;
 localparam BBSM_STATE4 = 16;
 localparam BBSM_STATE5 = 32;
 localparam BBSM_FINAL  = 64;
+localparam BBSM_CSLD   = 128;
 
 reg[23:0] shifter[0:1];
 reg[ 5:0] bit_count;
@@ -164,8 +165,12 @@ always @(posedge clk) begin
             spi_mosi0  <= 0;
             spi_mosi1  <= 0;
             bit_count  <= 0;
-            bbsm_state <= BBSM_LOOP;
+            bbsm_state <= BBSM_CSLD;
         end
+
+    // Hold CS/LD high for an extra clock cycle to satisfy t_5 (>= 10 ns)
+    BBSM_CSLD:
+        bbsm_state <= BBSM_LOOP;
 
     // Drive the top bit of data to spi_mosi while sck is low
     BBSM_LOOP:
@@ -294,7 +299,8 @@ assign idle = (start_stb == 0) & (fsm_state == 0);
 // "start_stb" occurs
 assign spi_csld = (bbsm_state == BBSM_IDLE && start_stb   == 1)
                 | (bbsm_state == BBSM_IDLE && bitbang_stb == 1)
+                | (bbsm_state == BBSM_CSLD)
                 | (bbsm_state == BBSM_LOOP && bit_count   == 0);
 
 
-endmodule
+endmodule 
