@@ -11992,7 +11992,7 @@
                 "value_src": "default"
               },
               "FREQ_HZ": {
-                "value": "192000000",
+                "value": "250000000",
                 "value_src": "default"
               },
               "HAS_BRESP": {
@@ -12319,7 +12319,7 @@
                 "value_src": "default"
               },
               "FREQ_HZ": {
-                "value": "192000000",
+                "value": "250000000",
                 "value_src": "default"
               },
               "HAS_BRESP": {
@@ -12646,7 +12646,7 @@
                 "value_src": "strong"
               },
               "FREQ_HZ": {
-                "value": "192000000",
+                "value": "250000000",
                 "value_src": "strong"
               },
               "HAS_BRESP": {
@@ -12698,7 +12698,7 @@
                 "value_src": "strong"
               },
               "NUM_READ_OUTSTANDING": {
-                "value": "8",
+                "value": "1",
                 "value_src": "strong"
               },
               "NUM_READ_THREADS": {
@@ -12706,7 +12706,7 @@
                 "value_src": "strong"
               },
               "NUM_WRITE_OUTSTANDING": {
-                "value": "32",
+                "value": "1",
                 "value_src": "strong"
               },
               "NUM_WRITE_THREADS": {
@@ -13012,7 +13012,7 @@
         "variant_info": {
           "userwave.bd": {
             "scoped_diagram": "userwave_inst_0.bd",
-            "design_checksum": "0x18EE3C9AD8FD3F18",
+            "design_checksum": "0x6DA1AA00D8FD3F18",
             "ref_name": "userwave",
             "ref_subinst_path": "top_level_userwave_0",
             "ref_type": "Block Design",

@@ -99,7 +99,7 @@ preplace inst mindy_core -pg 1 -lvl 3 -x 1190 -y 490 -swap {30 1 2 3 4 5 6 7 8 9
 preplace inst indy_lvds -pg 1 -lvl 4 -x 1700 -y 830 -swap {23 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 43 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 0 44 45 46 49 50 52 53 54 51 59 47 60 57 56 55 48 58 61 62} -defaultsOSRD -pinDir S_AXI_CTL left -pinY S_AXI_CTL 40L -pinDir LVDS_CLK right -pinY LVDS_CLK 20R -pinDir S_AXI_SENSOR_EMU left -pinY S_AXI_SENSOR_EMU 60L -pinDir axis_out left -pinY axis_out 20L -pinDir LVDS_BANKA_clk_n right -pinY LVDS_BANKA_clk_n 80R -pinDir LVDS_BANKA_clk_p right -pinY LVDS_BANKA_clk_p 100R -pinDir LVDS_BANKB_clk_n right -pinY LVDS_BANKB_clk_n 140R -pinDir LVDS_BANKB_clk_p right -pinY LVDS_BANKB_clk_p 160R -pinDir LVDS_BANKC_clk_n right -pinY LVDS_BANKC_clk_n 180R -pinDir LVDS_BANKC_clk_p right -pinY LVDS_BANKC_clk_p 120R -pinBusDir LVDS_DN right -pinBusY LVDS_DN 200R -pinBusDir LVDS_DP right -pinBusY LVDS_DP 40R -pinDir clk_192 left -pinY clk_192 160L -pinDir resetn_192 left -pinY resetn_192 120L -pinDir rs0 left -pinY rs0 100L -pinDir rs256 left -pinY rs256 80L -pinDir pa_sync_in right -pinY pa_sync_in 60R -pinDir pa_sync_out left -pinY pa_sync_out 140L -pinDir sys_resetn left -pinY sys_resetn 180L -pinDir sys_clk left -pinY sys_clk 200L
 preplace inst clk_192 -pg 1 -lvl 4 -x 1700 -y 700 -swap {0 1 2 4 5 3} -defaultsOSRD -pinDir init_clk right -pinY init_clk 20R -pinDir clk192 left -pinY clk192 40L -pinDir sys_resetn left -pinY sys_resetn 60L -pinDir resetn_192 left -pinY resetn_192 20L
 preplace inst misc -pg 1 -lvl 4 -x 1700 -y 1110 -swap {0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 56 43 44 45 46 47 48 49 50 51 52 53 54 55 42 57 58 59 60 61 62 63 82 65 69 73 70 68 74 72 71 78 77 66 76 75 81 67 80 64 79 87 83 84 86 85 88 90 89 91} -defaultsOSRD -pinDir S00_AXI left -pinY S00_AXI 150L -pinDir EEPROM right -pinY EEPROM 330R -pinDir NCT72D_0 right -pinY NCT72D_0 310R -pinDir NCT72D_1 right -pinY NCT72D_1 290R -pinBusDir C1_0 right -pinBusY C1_0 350R -pinBusDir C1_1 right -pinBusY C1_1 880R -pinDir CHIP_VDDIO right -pinY CHIP_VDDIO 390R -pinDir CHIP_VDD right -pinY CHIP_VDD 470R -pinDir CHIP_VDDLVDS right -pinY CHIP_VDDLVDS 510R -pinDir CHIP_VDDA right -pinY CHIP_VDDA 490R -pinDir CHIP_RESET_N right -pinY CHIP_RESET_N 450R -pinDir LVL_TRSL_OE_N right -pinY LVL_TRSL_OE_N 530R -pinDir clk left -pinY clk 190L -pinDir resetn left -pinY resetn 170L -pinBusDir qsfp_rst_l right -pinBusY qsfp_rst_l 730R -pinBusDir qsfp_lp right -pinBusY qsfp_lp 710R -pinBusDir UCI_ADC_CSN right -pinBusY UCI_ADC_CSN 410R -pinDir UCI_ADC_SCK right -pinY UCI_ADC_SCK 690R -pinDir UCI_ADC_MOSI right -pinY UCI_ADC_MOSI 670R -pinDir UCI_ADC_MISO right -pinY UCI_ADC_MISO 860R -pinDir DIG_ADC_MISO right -pinY DIG_ADC_MISO 430R -pinDir DIG_ADC_SCK right -pinY DIG_ADC_SCK 840R -pinDir DIG_ADC_MOSI right -pinY DIG_ADC_MOSI 370R -pinBusDir DIG_ADC_CSN right -pinBusY DIG_ADC_CSN 820R -pinDir FPGA_FAN_TACH right -pinY FPGA_FAN_TACH 1140R -pinDir PCB_FAN_TACH right -pinY PCB_FAN_TACH 970R -pinDir AUX_ADC_SCK right -pinY AUX_ADC_SCK 990R -pinDir AUX_ADC_MOSI right -pinY AUX_ADC_MOSI 1120R -pinBusDir AUX_ADC_CSN right -pinBusY AUX_ADC_CSN 1100R -pinDir AUX_ADC_MISO right -pinY AUX_ADC_MISO 1160R -pinDir CHIP_CLAMP right -pinY CHIP_CLAMP 1200R -pinDir CHIP_DETECT right -pinY CHIP_DETECT 1180R -pinDir OTP_ENAB right -pinY OTP_ENAB 1220R
-preplace inst uw_engine -pg 1 -lvl 1 -x 220 -y 230 -swap {38 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 0 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 108 116 118 121 119 122 124 125 123 100 113 112 126 110 107 106 111 103 115 114 120 117 105 109 102 104 101} -defaultsOSRD -pinDir Q0_PCI left -pinY Q0_PCI 40L -pinDir Q1_PCI left -pinY Q1_PCI 20L -pinDir S_AXI right -pinY S_AXI 240R -pinDir md_out right -pinY md_out 260R -pinDir clk right -pinY clk 320R -pinDir glb_pre_sw left -pinY glb_pre_sw 300L -pinDir liq_sw left -pinY liq_sw 320L -pinDir pa_sync right -pinY pa_sync 400R -pinDir pre0 left -pinY pre0 340L -pinDir pre256 left -pinY pre256 360L -pinDir refn_sw left -pinY refn_sw 380L -pinDir refp_sw left -pinY refp_sw 400L -pinDir resetn right -pinY resetn 420R -pinDir row_tick_stb right -pinY row_tick_stb 280R -pinDir rs0 left -pinY rs0 240L -pinDir rs256 left -pinY rs256 220L -pinDir smem_access_enable left -pinY smem_access_enable 420L -pinDir spi_csld left -pinY spi_csld 180L -pinDir spi_mosi0 left -pinY spi_mosi0 160L -pinDir spi_mosi1 left -pinY spi_mosi1 140L -pinDir spi_sck left -pinY spi_sck 200L -pinBusDir tick_count right -pinBusY tick_count 300R -pinDir vprebot_sw left -pinY vprebot_sw 280L -pinDir vpretop_sw left -pinY vpretop_sw 260L -pinDir pin_aux_rs0 right -pinY pin_aux_rs0 380R -pinDir pin_aux_rs256 right -pinY pin_aux_rs256 360R -pinDir disable_ncap left -pinY disable_ncap 120L -pinDir mc_clk right -pinY mc_clk 340R -pinDir liqi_sck left -pinY liqi_sck 80L -pinDir liqi_csn left -pinY liqi_csn 100L -pinDir liqi_sdo left -pinY liqi_sdo 60L
+preplace inst uw_engine -pg 1 -lvl 1 -x 220 -y 230 -swap {38 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 0 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 108 116 118 122 119 120 124 125 123 100 113 112 126 110 107 106 111 103 115 114 105 109 121 117 102 104 101} -defaultsOSRD -pinDir Q0_PCI left -pinY Q0_PCI 40L -pinDir Q1_PCI left -pinY Q1_PCI 20L -pinDir S_AXI right -pinY S_AXI 240R -pinDir md_out right -pinY md_out 260R -pinDir clk right -pinY clk 320R -pinDir glb_pre_sw left -pinY glb_pre_sw 300L -pinDir liq_sw left -pinY liq_sw 320L -pinDir pa_sync right -pinY pa_sync 400R -pinDir pre0 left -pinY pre0 340L -pinDir pre256 left -pinY pre256 360L -pinDir refn_sw left -pinY refn_sw 380L -pinDir refp_sw left -pinY refp_sw 400L -pinDir resetn right -pinY resetn 420R -pinDir row_tick_stb right -pinY row_tick_stb 280R -pinDir rs0 left -pinY rs0 240L -pinDir rs256 left -pinY rs256 220L -pinDir smem_access_enable left -pinY smem_access_enable 420L -pinDir spi_csld left -pinY spi_csld 180L -pinDir spi_mosi0 left -pinY spi_mosi0 160L -pinDir spi_mosi1 left -pinY spi_mosi1 140L -pinDir spi_sck left -pinY spi_sck 200L -pinBusDir tick_count right -pinBusY tick_count 300R -pinDir vprebot_sw left -pinY vprebot_sw 280L -pinDir vpretop_sw left -pinY vpretop_sw 260L -pinDir disable_ncap left -pinY disable_ncap 120L -pinDir mc_clk right -pinY mc_clk 340R -pinDir pin_aux_rs0 right -pinY pin_aux_rs0 380R -pinDir pin_aux_rs256 right -pinY pin_aux_rs256 360R -pinDir liqi_sck left -pinY liqi_sck 80L -pinDir liqi_csn left -pinY liqi_csn 100L -pinDir liqi_sdo left -pinY liqi_sdo 60L
 preplace netloc AUX_ADC_MISO_1 1 4 1 2410 1650n
 preplace netloc CHIP_DETECT_1 1 4 1 2430 1670n
 preplace netloc CLAMPN_1 1 4 1 2450 1690n
@@ -124,10 +124,10 @@ preplace netloc abm_and_smem_ext_spi_cs_n 1 0 1 NJ 870
 preplace netloc abm_and_smem_ext_spi_mosi 1 0 1 NJ 910
 preplace netloc channel_0_rx_aligned 1 4 1 NJ 430
 preplace netloc channel_1_rx_aligned 1 4 1 NJ 450
-preplace netloc clk_192_resetn_192 1 1 3 430J 1050 950J 970 1450J
-preplace netloc clk_wiz_clk192 1 1 3 530 1070 1050 1010 1490J
-preplace netloc cmac_cmac0_clk 1 3 1 1330J 570n
-preplace netloc cmac_cmac1_clk 1 3 1 1370J 590n
+preplace netloc clk_192_resetn_192 1 1 3 440J 1050 960J 970 1430J
+preplace netloc clk_wiz_clk192 1 1 3 540 1070 1040 1010 1470J
+preplace netloc cmac_cmac0_clk 1 3 1 1340J 570n
+preplace netloc cmac_cmac1_clk 1 3 1 1380J 590n
 preplace netloc ext_spi_miso_1 1 0 1 NJ 890
 preplace netloc frame_gen_GPIO15_DIR 1 4 1 2290J 1530n
 preplace netloc frame_gen_GPIO_BYTE_DIR 1 4 1 1910 1070n
@@ -150,13 +150,13 @@ preplace netloc misc_UCI_ADC_MOSI 1 4 1 2150J 1390n
 preplace netloc misc_UCI_ADC_SCK 1 4 1 2170J 1410n
 preplace netloc misc_qsfp_lp 1 4 1 2190J 1430n
 preplace netloc misc_qsfp_rst_l 1 4 1 2210J 1450n
-preplace netloc pa_sync_1 1 1 3 450J 1030 970J 990 1470J
+preplace netloc pa_sync_1 1 1 3 460J 1030 980J 990 1450J
 preplace netloc pa_sync_in_1 1 4 1 NJ 890
-preplace netloc pcie_bridge_0_axi_aclk 1 1 3 470J 390 1010 1050 1530
-preplace netloc pcie_bridge_0_axi_aresetn 1 1 3 550J 1090 1030 1030 1510
-preplace netloc rs0_1 1 1 3 510J 990 930J 950 1390J
-preplace netloc rs256_1 1 1 3 610J 970 910J 930 1350J
-preplace netloc sys_smem_wen_1 1 0 1 50 650n
+preplace netloc pcie_bridge_0_axi_aclk 1 1 3 480J 390 1000 1050 1510
+preplace netloc pcie_bridge_0_axi_aresetn 1 1 3 560J 1090 1020 1030 1490
+preplace netloc rs0_1 1 1 3 520J 990 940J 950 1400J
+preplace netloc rs256_1 1 1 3 620J 970 920J 930 1360J
+preplace netloc sys_smem_wen_1 1 0 1 40 650n
 preplace netloc userwave_glb_pre_sw 1 0 1 N 530
 preplace netloc userwave_liq_sw 1 0 1 N 550
 preplace netloc userwave_pre0 1 0 1 N 570
@@ -176,34 +176,34 @@ preplace netloc uw_engine_liqi_csn 1 0 1 N 330
 preplace netloc uw_engine_liqi_sck 1 0 1 N 310
 preplace netloc AXI_CLOCK_CTL_1 1 1 1 NJ 850
 preplace netloc CLK_IN_D_0_1 1 0 1 NJ 80
-preplace netloc S00_AXI_1 1 2 2 NJ 910 1330
-preplace netloc S_AXI_1 1 2 2 NJ 850 1350
+preplace netloc S00_AXI_1 1 2 2 NJ 910 1340
+preplace netloc S_AXI_1 1 2 2 NJ 850 1360
 preplace netloc S_AXI_3 1 1 1 NJ 470
 preplace netloc S_AXI_CTL_1 1 1 1 NJ 830
 preplace netloc S_AXI_CTL_2 1 2 2 NJ 870 NJ
 preplace netloc S_AXI_SENSOR_EMU_1 1 2 2 NJ 890 NJ
-preplace netloc channel_0_M_AXI 1 1 3 490 350 NJ 350 NJ
-preplace netloc channel_1_M_AXI 1 1 3 590 370 NJ 370 NJ
+preplace netloc channel_0_M_AXI 1 1 3 500 350 NJ 350 NJ
+preplace netloc channel_1_M_AXI 1 1 3 600 370 NJ 370 NJ
 preplace netloc channel_1_qsfp_gt 1 4 1 NJ 390
 preplace netloc eth0_gt_serial_port 1 4 1 NJ 350
 preplace netloc gt_ref_clk_0_1 1 4 1 NJ 370
 preplace netloc indy_lvds_0_LVDS_CLK 1 4 1 NJ 850
-preplace netloc indy_lvds_0_axis_out 1 3 1 1390 750n
+preplace netloc indy_lvds_0_axis_out 1 3 1 1400 750n
 preplace netloc init_clk_1 1 4 1 NJ 720
 preplace netloc misc_IIC_0 1 4 1 1950 1170n
 preplace netloc misc_NCT72D_0 1 4 1 1930 1150n
-preplace netloc misc_NCT72D_1 1 4 1 1870 1130n
-preplace netloc pcie_bridge_M_AXI_B 1 1 1 610 60n
+preplace netloc misc_NCT72D_1 1 4 1 1890 1130n
+preplace netloc pcie_bridge_M_AXI_B 1 1 1 620 60n
 preplace netloc pcie_bridge_pcie_mgt 1 0 1 NJ 60
 preplace netloc qsfp_clk_0_1 1 4 1 NJ 410
 preplace netloc smartconnect_M00_AXI 1 2 1 N 510
-preplace netloc smem_manager_S_AXI_RAM0_PCI 1 1 1 410 80n
-preplace netloc smem_manager_S_AXI_RAM1_PCI 1 1 1 390 100n
+preplace netloc smem_manager_S_AXI_RAM0_PCI 1 1 1 420 80n
+preplace netloc smem_manager_S_AXI_RAM1_PCI 1 1 1 400 100n
 preplace netloc tx0_in_1 1 3 1 N 510
 preplace netloc tx1_in_1 1 3 1 N 530
-preplace netloc userwave_Q0_PCI 1 0 1 30 140n
-preplace netloc userwave_Q1_PCI 1 0 1 50 160n
-preplace netloc userwave_md_out 1 1 2 570J 1010 890J
+preplace netloc userwave_Q0_PCI 1 0 1 20 140n
+preplace netloc userwave_Q1_PCI 1 0 1 40 160n
+preplace netloc userwave_md_out 1 1 2 580J 1010 900J
 levelinfo -pg 1 0 220 760 1190 1700 2470
 pagesize -pg 1 -db -bbox -sgen -210 0 3440 2540
 ",
@@ -347,9 +347,9 @@ pagesize -pg 1 -db -bbox -sgen -210 0 2160 1810
 "
 }
 {
-   """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_axi4_cnt"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"2",
-   """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_bram_cntlr_cnt"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"2",
-   """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_axi4_cnt"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"1",
-   """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_axi4_cnt"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"1",
-   """"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_axi4_cnt"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"1"
+   """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_axi4_cnt""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"2",
+   """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_bram_cntlr_cnt""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"2",
+   """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_axi4_cnt""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"1",
+   """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_axi4_cnt""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"1",
+   """""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""da_axi4_cnt""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""":"1"
 }

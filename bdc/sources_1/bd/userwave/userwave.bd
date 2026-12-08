@@ -3573,8 +3573,8 @@
           "uw_pulse/clk",
           "q0_fetcher/clk",
           "q1_fetcher/clk",
-          "uw_engine/clk",
-          "uw_md_cdc/clk"
+          "uw_md_cdc/clk",
+          "uw_engine/clk"
         ]
       },
       "dac_channel_1": {
@@ -3625,8 +3625,8 @@
           "liqi_capture/resetn",
           "uw_ctl/resetn",
           "uw_extra_flops/resetn",
-          "uw_engine/resetn",
-          "uw_md_cdc/resetn"
+          "uw_md_cdc/resetn",
+          "uw_engine/resetn"
         ]
       },
       "uw_ctl_ctl_command": {

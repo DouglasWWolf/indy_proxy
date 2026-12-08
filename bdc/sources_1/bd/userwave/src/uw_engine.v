@@ -281,7 +281,9 @@ wire[31:0]    uwc_cmd_index;
 //=============================================================================
 // Let's derive some handy values from the userwave command
 //=============================================================================
-wire[15:0] uwc_last_tick        = uwc_cmd_duration - 1;
+wire[15:0] uwc_last_tick        = (uwc_cmd_duration < MINIMUM_UWC_DURATION) ?
+                                  MINIMUM_UWC_DURATION - 1: uwc_cmd_duration - 1;
+
 wire[15:0] uwc_glb_pre_end      = uwc_glb_pre_start + uwc_glb_pre_duration;
 wire[15:0] uwc_roll_pre_bot_end = uwc_roll_pre_bot_start + uwc_roll_pre_bot_duration;
 wire[15:0] uwc_roll_pre_top_end = uwc_roll_pre_top_start + uwc_roll_pre_top_duration;
@@ -295,22 +297,22 @@ wire[15:0] uwc_roll_pre_top_end = uwc_roll_pre_top_start + uwc_roll_pre_top_dura
 always @(posedge clk) begin
 
     if (resetn == 0) begin
-        manual_dac_value[ 0] = 0;
-        manual_dac_value[ 1] = 0;
-        manual_dac_value[ 2] = 0;
-        manual_dac_value[ 3] = 0;
-        manual_dac_value[ 4] = 0;
-        manual_dac_value[ 5] = 0;
-        manual_dac_value[ 6] = 0;
-        manual_dac_value[ 7] = 0;
-        manual_dac_value[ 8] = 0;
-        manual_dac_value[ 9] = 0;
-        manual_dac_value[10] = 0;
-        manual_dac_value[11] = 0;
-        manual_dac_value[12] = 0;
-        manual_dac_value[13] = 0;
-        manual_dac_value[14] = 0;
-        manual_dac_value[15] = 0;
+        manual_dac_value[ 0] <= 0;
+        manual_dac_value[ 1] <= 0;
+        manual_dac_value[ 2] <= 0;
+        manual_dac_value[ 3] <= 0;
+        manual_dac_value[ 4] <= 0;
+        manual_dac_value[ 5] <= 0;
+        manual_dac_value[ 6] <= 0;
+        manual_dac_value[ 7] <= 0;
+        manual_dac_value[ 8] <= 0;
+        manual_dac_value[ 9] <= 0;
+        manual_dac_value[10] <= 0;
+        manual_dac_value[11] <= 0;
+        manual_dac_value[12] <= 0;
+        manual_dac_value[13] <= 0;
+        manual_dac_value[14] <= 0;
+        manual_dac_value[15] <= 0;
     end
 
     else if (dac_write_stb)
@@ -400,8 +402,8 @@ wire row_pulse_rising = (prior_row_pulse == 0) & (row_pulse == 1);
 // from uwc[1]
 reg[511:0] uwc[0:1];
 
-// A no-op userwave command
-wire[511:0] uwc_nop;
+// Handy userwave commands
+wire[511:0] uwc_nop, uwc_reset;
 
 // The next state of the output switches
 reg next_liq_sw;
@@ -422,7 +424,6 @@ reg       mdsm_state;
 always @(posedge clk) begin
 
     // These strobes high for a single cycle at a time
-    md_stall_stb  <= 0;
     md_out_tvalid <= 0;
 
     // Keep a free-running timestamp that will be used as metadata output
@@ -438,19 +439,20 @@ always @(posedge clk) begin
         0:  if (emit_md_stb) begin
                 md_out_tdata  <= {uwc[1][447:0], md_timestamp};
                 md_out_tvalid <= 1;
-                md_stall_stb  <= !md_out_tready;
                 mdsm_state    <= 1;
             end
 
         // Write out the 2nd data-cycle, and go back to waiting
         1:  begin
-                md_out_tdata  <= {uwc[1][511:448]};
+                md_out_tdata  <= {448'b0, uwc[1][511:448]};
                 md_out_tvalid <= 1;
-                md_stall_stb  <= !md_out_tready;
                 mdsm_state    <= 0;
             end
 
     endcase
+
+    // Detect a stall on the metadata output stream.    
+    md_stall_stb <= (resetn && md_out_tvalid && !md_out_tready);    
 end
 //=============================================================================
  
@@ -509,6 +511,7 @@ always @(posedge clk) begin
         pre256                <= 0;
         rs0                   <= 0;
         rs256                 <= 0;
+        
         next_liq_sw           <= 0;
         next_vpretop_sw       <= 0;
         next_vprebot_sw       <= 0;
@@ -516,11 +519,19 @@ always @(posedge clk) begin
         next_refn_sw          <= 0;
         next_glb_pre_sw       <= 0;
         next_liqi_capture_stb <= 0;
+
+        liq_sw                <= 0;
+        vpretop_sw            <= 0;
+        vprebot_sw            <= 0;
+        refp_sw               <= 0;
+        refn_sw               <= 0;
+        glb_pre_sw            <= 0;
+        
         smem_access_counter   <= 0;
         halted                <= 1;
         q_select              <= 0;
-        uwc[0]                <= uwc_nop;
-        uwc[1]                <= uwc_nop;
+        uwc[0]                <= uwc_reset;
+        uwc[1]                <= uwc_reset;
     end
 
     else case(fsm_state)
@@ -646,8 +657,8 @@ always @(posedge clk) begin
             if (row_pulse == 0) begin
 
                 // These are only asserted for a single tick in a given UWC
-                rs0   <= 0;
-                rs256 <= 0;
+                rs0        <= 0;
+                rs256      <= 0;
 
                 // If there are more ticks remaining in this userwave command,
                 // go set up the switches for the next tick
@@ -660,9 +671,11 @@ always @(posedge clk) begin
                 // what the current ctl_command is, and perform that action
                 else begin
                     
-                    // Do this just in case the UWC left them asserted
-                    pre0   <= 0; 
-                    pre256 <= 0; 
+                    // Do this just in case the UWC left them asserted.  These
+                    // switches are applied for the duration of a single UWC.
+                    pre0            <= 0; 
+                    pre256          <= 0; 
+                    next_glb_pre_sw <= 0;
 
                     // Are we either in run mode or switching to run mode?
                     if (req_run) begin
@@ -684,7 +697,8 @@ always @(posedge clk) begin
                     end
                     
                     // Otherwise, we're trying to halt...
-                    else halted <= (uwc_read_safe_halting_point | req_unsafe);
+                    else if (uwc_read_safe_halting_point | req_unsafe)
+                        halted <= 1;
 
                     // Go fetch the userwave command
                     fsm_state <= FSM_NEXT_UWC;
@@ -843,19 +857,19 @@ uw_encode_uwc i_nop
     .refp_sw                  (uwc_refp_sw         ),
     .vprebot_sw               (uwc_vprebot_sw      ),
     .vpretop_sw               (uwc_vpretop_sw      ),
-    .liq_sw_delay             (0                   ),
+    .liq_sw_delay             (16'hFFFF            ), // Will never fire
     .liq_b                    (uwc_liq_b           ),
     .liq_a                    (uwc_liq_a           ),
-    .refn_sw_delay            (0                   ),
+    .refn_sw_delay            (16'hFFFF            ), // Will never fire
     .refn_b                   (uwc_refn_b          ),
     .refn_a                   (uwc_refn_a          ),
-    .refp_sw_delay            (0                   ),
+    .refp_sw_delay            (16'hFFFF            ), // Will never fire
     .refp_b                   (uwc_refp_b          ),
     .refp_a                   (uwc_refp_a          ),
-    .vprebot_sw_delay         (0                   ),
+    .vprebot_sw_delay         (16'hFFFF            ), // Will never fire
     .vprebot_b                (uwc_vprebot_b       ),
     .vprebot_a                (uwc_vprebot_a       ),
-    .vpretop_sw_delay         (0                   ),
+    .vpretop_sw_delay         (16'hFFFF            ), // Will never fire
     .vpretop_b                (uwc_vpretop_b       ),
     .vpretop_a                (uwc_vpretop_a       ),
     .nsa_cmd_index            (0                   ),
@@ -873,5 +887,58 @@ uw_encode_uwc i_nop
     .cmd_index                (uwc_cmd_index       )
 );
 //=============================================================================
+
+
+//=============================================================================
+// Create a userwave command that serves as a no-op during reset
+//
+// This initializes the voltages and switch states to zero, has no read,
+// no pre-charge and does nothing else.
+//============================================================================= 
+uw_encode_uwc i_reset
+(
+    .uwc                      (uwc_reset           ),
+    .glb_pre_start            (0                   ),
+    .glb_pre_duration         (0                   ),
+    .roll_pre_bot_start       (0                   ),
+    .roll_pre_bot_duration    (0                   ),
+    .roll_pre_top_start       (0                   ),
+    .roll_pre_top_duration    (0                   ),
+    .liq_sw                   (0                   ),
+    .refn_sw                  (0                   ),
+    .refp_sw                  (0                   ),
+    .vprebot_sw               (0                   ),
+    .vpretop_sw               (0                   ),
+    .liq_sw_delay             (0                   ),
+    .liq_b                    (0                   ),
+    .liq_a                    (0                   ),
+    .refn_sw_delay            (0                   ),
+    .refn_b                   (0                   ),
+    .refn_a                   (0                   ),
+    .refp_sw_delay            (0                   ),
+    .refp_b                   (0                   ),
+    .refp_a                   (0                   ),
+    .vprebot_sw_delay         (0                   ),
+    .vprebot_b                (0                   ),
+    .vprebot_a                (0                   ),
+    .vpretop_sw_delay         (0                   ),
+    .vpretop_b                (0                   ),
+    .vpretop_a                (0                   ),
+    .nsa_cmd_index            (0                   ),
+    .liqi_capture_delay       (0                   ),
+    .liqi_capture_en          (0                   ),
+    .read_data_type           (0                   ),
+    .read_characterization_id (0                   ),
+    .read_start_time          (0                   ),
+    .read_generated_flag      (1                   ),
+    .read_safe_halting_point  (1                   ),
+    .read_bright_flag         (0                   ),
+    .read_phase               (0                   ),
+    .read_en                  (0                   ), 
+    .cmd_duration             (MINIMUM_UWC_DURATION),
+    .cmd_index                (0                   )
+);
+//=============================================================================
+
 
 endmodule
