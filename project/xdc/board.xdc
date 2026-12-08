@@ -116,7 +116,7 @@ set_property -dict {PACKAGE_PIN F26   IOSTANDARD LVCMOS18} [get_ports CHIP_DETEC
 #
 # Controls the sensor module's OTP programming voltages 
 #
-set_property -dict {PACKAGE_PIN AP14  IOSTANDARD LVCMOS18} [get_ports OTP_ENABs];
+set_property -dict {PACKAGE_PIN AP14  IOSTANDARD LVCMOS18} [get_ports OTP_ENAB];
   
 
 #
