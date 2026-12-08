@@ -1086,6 +1086,14 @@
             "direction": "I",
             "left": "7",
             "right": "0"
+          },
+          "capture_ber_stb": {
+            "direction": "O"
+          },
+          "framing_ber": {
+            "direction": "I",
+            "left": "31",
+            "right": "0"
           }
         }
       },
@@ -2742,6 +2750,19 @@
             "direction": "O",
             "left": "63",
             "right": "0"
+          },
+          "capture_ber_stb": {
+            "direction": "I"
+          },
+          "lane_select": {
+            "direction": "I",
+            "left": "5",
+            "right": "0"
+          },
+          "framing_ber_out": {
+            "direction": "O",
+            "left": "31",
+            "right": "0"
           }
         },
         "components": {
@@ -2898,6 +2919,19 @@
               "max_lane_skew": {
                 "direction": "O",
                 "left": "7",
+                "right": "0"
+              },
+              "capture_ber_stb": {
+                "direction": "I"
+              },
+              "lane_select": {
+                "direction": "I",
+                "left": "5",
+                "right": "0"
+              },
+              "framing_ber_out": {
+                "direction": "O",
+                "left": "31",
                 "right": "0"
               }
             }
@@ -3210,12 +3244,18 @@
           }
         },
         "nets": {
+          "capture_ber_stb_1": {
+            "ports": [
+              "capture_ber_stb",
+              "lvds_framer/capture_ber_stb"
+            ]
+          },
           "clk_192mhz_clk_192": {
             "ports": [
               "clk",
               "lvds_lane_sync/clk",
-              "lvds_framer/clk",
-              "lvds_reorder/clk"
+              "lvds_reorder/clk",
+              "lvds_framer/clk"
             ]
           },
           "frame_header_1": {
@@ -3228,6 +3268,12 @@
             "ports": [
               "hdr_match_bits",
               "lvds_framer/match_bits"
+            ]
+          },
+          "lane_select_1": {
+            "ports": [
+              "lane_select",
+              "lvds_framer/lane_select"
             ]
           },
           "lvds_bitslip_lvds_bus": {
@@ -3246,6 +3292,12 @@
             "ports": [
               "lvds_framer/dbg_header_detected",
               "dbg_header_detected"
+            ]
+          },
+          "lvds_framer_framing_ber_out": {
+            "ports": [
+              "lvds_framer/framing_ber_out",
+              "framing_ber_out"
             ]
           },
           "lvds_framer_lvds_out": {
@@ -3276,8 +3328,8 @@
             "ports": [
               "resetn",
               "lvds_lane_sync/resetn",
-              "lvds_framer/resetn",
-              "lvds_reorder/resetn"
+              "lvds_reorder/resetn",
+              "lvds_framer/resetn"
             ]
           }
         }
@@ -3386,6 +3438,12 @@
           "lvds_source/LVDS_DP"
         ]
       },
+      "capture_ber_stb_1": {
+        "ports": [
+          "lvds_ctl/capture_ber_stb",
+          "lvds_datapath/capture_ber_stb"
+        ]
+      },
       "clk_192mhz_clk_192": {
         "ports": [
           "clk_192",
@@ -3465,7 +3523,8 @@
       "lvds_ctl_lane_select": {
         "ports": [
           "lvds_ctl/lane_select",
-          "lvds_source/lane_select"
+          "lvds_source/lane_select",
+          "lvds_datapath/lane_select"
         ]
       },
       "lvds_ctl_reset_hssio": {
@@ -3484,6 +3543,12 @@
         "ports": [
           "lvds_source/cal_write_en",
           "lvds_ctl/cal_write_en"
+        ]
+      },
+      "lvds_datapath_framing_ber_out": {
+        "ports": [
+          "lvds_datapath/framing_ber_out",
+          "lvds_ctl/framing_ber"
         ]
       },
       "lvds_frame_and_reorder_framing_errors": {

@@ -13,8 +13,8 @@
     anything else.   This module is not much more than an aggregator for 64
     copies of the "lvds_lane_framer" module.
 
-    Each lane is independent: The normal case for for some lanes to begin 
-    emitting frame-data before other frames. (This is called "lane skew").
+    Each lane is independent: The normal case is for some lanes to begin 
+    emitting frame-data before other lanes. (This is called "lane skew").
     The lanes will be synchronized (i.e., deskewed) by a downstream module.
     
     This module:
@@ -74,11 +74,20 @@ module lvds_framer #
     output reg[31:0] framing_errors,
 
     // Number of clock cycles of skew between the LVDS lanes
-    output reg[7:0] max_lane_skew
+    output reg[7:0] max_lane_skew,
+
+    // When this fires, accumulated framing-bit errors are
+    // captured and are available in "framing_ber_out"
+    input         capture_ber_stb,
+
+    // Determines which lane's framing-bit error is in "framing_ber_out".
+    input[5:0]    lane_select,
+
+    // This is the accumulated framing errors for lane "lane_select"
+    output reg [31:0] framing_ber_out
 );
 
 genvar lane; 
-integer i;
 
 // Spread across our LVDS lanes, how many cycles are in a full frame?
 localparam FRAME_CYCLES = FRAME_BYTES / LANE_COUNT;
@@ -93,15 +102,19 @@ reg[TIMER_BITS-1:0] timer;
 
 // One bit for each lane, tells us if the lane has detected a frame header
 wire[LANE_COUNT-1:0] header_detected;
+reg [LANE_COUNT-1:0] prior_header_detected;
+
+// Keep track of when new headers are detected
+wire new_headers_detected = |(header_detected & ~prior_header_detected);
 
 // A bitmap of which lanes had to be forced open
 wire[LANE_COUNT-1:0] forced = valid & ~header_detected;
 
+// The number of framing-bit errors, one counter per lane
+wire[31:0] framing_ber[0:LANE_COUNT-1];
+
 // This is asserted if at least one lane didn't find a frame header
 wire framing_error = |forced;
-
-// A count of how many lanes have their "header_detected" bit on
-reg[$clog2(LANE_COUNT):0] header_detected_cnt, prior_header_detected_cnt;
 
 // Keep track of whether all lanes are valid
 wire all_lanes_valid = &valid;
@@ -124,23 +137,21 @@ reg[31:0] frame_number;
 // The value of "timer" the first lane or lanes become valid
 reg[TIMER_BITS-1:0] first_valid_time;
 
-// During a frame, this is the number of clock cycles between detecting
-// between the first lane becoming valid and the last lane becoming valid.
+// During a frame, this is the number of clock cycles between
+//the first lane becoming valid and the last lane becoming valid.
 wire[7:0] lane_skew = timer - first_valid_time;
 
 //=============================================================================
-// Here we keep track of how many lanes have detected headers
+// framing_ber_out contains the framing_ber value for the selected lane
 //=============================================================================
-always @* begin
-    header_detected_cnt = 0;
-    for (i=0; i<LANE_COUNT; i=i+1) begin
-        header_detected_cnt = header_detected_cnt + header_detected[i];
-    end
+always @(posedge clk) begin
+    if (resetn == 0)
+        framing_ber_out <= 0;
+    else
+        framing_ber_out <= framing_ber[lane_select];
 end
-
-// Keep track of when new headers are detected
-wire new_headers_detected = header_detected_cnt > prior_header_detected_cnt;
 //=============================================================================
+
 
 
 //=============================================================================
@@ -149,7 +160,7 @@ wire new_headers_detected = header_detected_cnt > prior_header_detected_cnt;
 always @(posedge clk) begin
 
     if (resetn == 0) begin
-        prior_header_detected_cnt <= 0;
+        prior_header_detected     <= 0;
         prior_all_lanes_valid     <= 0;
         prior_any_lanes_valid     <= 0;
         timer                     <= 0;
@@ -160,8 +171,8 @@ always @(posedge clk) begin
 
     else begin
 
-        // Always need to know "header_detected_cnt" for two consecutive cycles
-        prior_header_detected_cnt <= header_detected_cnt;
+        // Always need to know "header_detected" for two consecutive cycles
+        prior_header_detected <= header_detected;
 
         // Always need to know "all_lanes_valid" for two consecutive cycles
         prior_all_lanes_valid <= all_lanes_valid;
@@ -214,10 +225,12 @@ for (lane=0; lane<LANE_COUNT; lane=lane+1) begin
         .match_bits          (match_bits),              // In
         .timer               (timer),                   // In
         .new_headers_detected(new_headers_detected),    // In
+        .capture_ber_stb     (capture_ber_stb),         // In
         .data_in             (lvds_in [8*lane +: 8]),   // In
         .data_out            (lvds_out[8*lane +: 8]),   // Out
         .valid               (valid[lane]),             // Out
-        .header_detected     (header_detected[lane])    // Out
+        .header_detected     (header_detected[lane]),   // Out
+        .framing_ber_out     (framing_ber[lane])        // Out
     );
 end
 //=============================================================================
@@ -258,11 +271,11 @@ missing_hdr_err_fifo
    .m_axis_tready   (missing_hdr_tready),
 
     // Unused input stream signals
-   .s_axis_tkeep(),
-   .s_axis_tlast(),
-   .s_axis_tdest(),
-   .s_axis_tid  (),
-   .s_axis_tstrb(),
+   .s_axis_tkeep(0),
+   .s_axis_tlast(0),
+   .s_axis_tdest(0),
+   .s_axis_tid  (0),
+   .s_axis_tstrb(0),
 
     // Unused output stream signals
    .m_axis_tkeep(),
@@ -280,8 +293,8 @@ missing_hdr_err_fifo
    .rd_data_count_axis(),
    .sbiterr_axis(),
    .wr_data_count_axis(),
-   .injectdbiterr_axis(),
-   .injectsbiterr_axis()
+   .injectdbiterr_axis(0),
+   .injectsbiterr_axis(0)
 );
 //=============================================================================
 

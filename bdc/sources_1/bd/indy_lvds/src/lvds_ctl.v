@@ -58,6 +58,13 @@ module lvds_ctl # (parameter AW=8)
     input        missing_hdr_tvalid,
     output reg   missing_hdr_tready,
 
+
+    // Strobes high to capture accumulated framing-bit errors    
+    output reg capture_ber_stb,
+
+    // Accumulated framing-bit errors for the lane selected by "lane_select"
+    input [31:0] framing_ber,
+
     //================== This is an AXI4-Lite slave interface ==================
         
     // "Specify write address"              -- Master --    -- Slave --
@@ -120,6 +127,7 @@ localparam REG_CAL_WORD = 1;
 
 /*
     @register Selects the LVDS lane that will be read when reading LVDS_CAL_WORD
+    @rdesc    and when reading LVDS_FRAMING_BER.   
     @rdesc    Valid values are 0 thru 63
 */
 localparam REG_LANE_SELECT = 2;
@@ -145,8 +153,8 @@ localparam REG_CLEAR_ERRORS = 4;
 localparam REG_FRAME_HEADER = 5;
 
 /*
-    @register Defines the number of bits of LVDS_FRAME_HDR that must match the data in the LVDS
-    @rdesc    lane in order for LVDS lane data to be recognized as a frame-header. 
+    @register Defines the number of bits of LVDS_FRAME_HEADERthat must match the data in 
+    @rdesc    the LVDS lane in order for LVDS lane data to be recognized as a frame-header. 
     @rdesc    Valid values are 1 thru 32.  Default value is 32.
 */
 localparam REG_HDR_MATCH_BITS = 6;
@@ -220,6 +228,14 @@ localparam REG_ALIGN_ERR_L   = 19;
 localparam REG_PRBS_ERR_H    = 20;
 localparam REG_PRBS_ERR_L    = 21;
 
+
+/*
+    @register The number of framing-bit errors detected in the selected LVDS lane.
+    @rdesc    Accumulated framing-bit errors are captured by writing any value to
+    @rdesc    this register
+*/
+localparam REG_FRAMING_BER   = 22;
+
 //==========================================================================
 
 
@@ -269,6 +285,7 @@ always @(posedge clk) begin
     // These strobe high for a single cycle at a time
     cal_word_wstb    <= 0;
     clear_errors_stb <= 0;
+    capture_ber_stb  <= 0;
 
     // If we're in reset, initialize important registers
     if (resetn == 0) begin
@@ -300,6 +317,7 @@ always @(posedge clk) begin
                     REG_CLEAR_ERRORS  : clear_errors_stb <= ashi_wdata;
                     REG_FRAME_HEADER  : frame_header     <= ashi_wdata;
                     REG_HDR_MATCH_BITS: hdr_match_bits   <= ashi_wdata;
+                    REG_FRAMING_BER   : capture_ber_stb  <= 1;
                     REG_CAL_WORD:    
                         begin
                             cal_word      <= ashi_wdata;
@@ -331,7 +349,9 @@ always @(posedge clk) begin
 
     // If we're in reset, initialize important registers
     if (resetn == 0) begin
-        ashi_read_state <= 0;
+        ashi_read_state   <= 0;
+        missing_hdr_frame <= 0;
+        missing_hdr_lanes <= 0;
     end
     
     // If we're not in reset, and a read-request has occured...        
@@ -358,6 +378,7 @@ always @(posedge clk) begin
             REG_FRAME_HEADER    : ashi_rdata <= frame_header;       
             REG_HDR_MATCH_BITS  : ashi_rdata <= hdr_match_bits;
             REG_FRAMING_ERRS    : ashi_rdata <= framing_errors;
+            REG_FRAMING_BER     : ashi_rdata <= framing_ber;  
             REG_MAX_LANE_SKEW   : ashi_rdata <= max_lane_skew;
             REG_MISS_HDR_FRAME  : ashi_rdata <= missing_hdr_frame;
             REG_MISS_HDR_LANES_H: ashi_rdata <= missing_hdr_lanes[63:32];

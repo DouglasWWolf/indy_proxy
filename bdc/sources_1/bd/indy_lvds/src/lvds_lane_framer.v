@@ -59,7 +59,14 @@ module lvds_lane_framer #
     // Outgoing LVDS data is emitted here
     output [7:0] data_out,
     output       valid,
-    output reg   header_detected
+    output reg   header_detected,
+
+    // Accumulated number of framing-bit errors for this lane
+    output reg[31:0] framing_ber_out,
+
+    // When this strobes high, "framing_ber" will be copied to "framing_ber_out"
+    // and "framing_ber" will be reset to zero
+    input capture_ber_stb
 );
 genvar i;
 integer n;
@@ -128,15 +135,19 @@ for (i=1; i<PIPE_LEN; i=i+1) begin
     end
 end
 //=============================================================================
-
+ 
 
 //=============================================================================
 // Here we perform frame header detection and determine when the output
 // gate will open and close
 //=============================================================================
+reg[5:0] this_frames_ber;
+//-----------------------------------------------------------------------------
 always @(posedge clk) begin
 
-    // If we're in reset, or if we have just finished a frame...
+    // This will have a value for a single cycle at a time
+    this_frames_ber <= 0;
+
     if (resetn == 0 || frame_complete_stb) begin
         open_timer_set  <= 0;
         header_detected <= 0;
@@ -148,6 +159,7 @@ always @(posedge clk) begin
         // If we've just discovered a frame header, set the open timer
         if (header_match) begin
             header_detected <= 1;
+            this_frames_ber <= (32-match_count);
             gate_open_time  <= timer + (PIPE_LEN - HEADER_LEN);
             gate_close_time <= timer + (PIPE_LEN - HEADER_LEN) + FRAME_CYCLES;            
             open_timer_set  <= 1;
@@ -162,9 +174,37 @@ always @(posedge clk) begin
         end
 
     end
-
+    
 end
 //=============================================================================
+
+
+//=============================================================================
+// Here we keep track of the total number of framing bit errors.   When the
+// "capture ber_stb" fires, we copy our accumulated total to "framing_ber_out"
+// and clear our accumulated total.
+//=============================================================================
+reg[31:0] framing_ber;
+//-----------------------------------------------------------------------------
+always @(posedge clk) begin
+    
+    // In reset, clear the counters
+    if (resetn == 0) begin
+        framing_ber     <= 0;
+        framing_ber_out <= 0;
+    end
+
+    // If the capture strobe fires, copy accumulated total to "framing_ber_out"
+    else if (capture_ber_stb) begin
+        framing_ber_out <= framing_ber + this_frames_ber;
+        framing_ber     <= 0;
+    end
+
+    // Otherwise, just accumulate the number of framing bit errors
+    else framing_ber <= framing_ber + this_frames_ber;
+end
+//=============================================================================
+
 
 
 endmodule

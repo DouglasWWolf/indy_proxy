@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x1F0DDBE798C97B1",
+      "boundary_crc": "0x1F0DDBEA85AC353",
       "design_src": "/home/wolf/fpga/indy_proxy/bdc/sources_1/bd/indy_lvds/indy_lvds.bd",
       "device": "xcku15p-ffve1517-3-e",
       "name": "indy_lvds_inst_0",
@@ -117,7 +117,7 @@
             "value_src": "strong"
           },
           "NUM_READ_OUTSTANDING": {
-            "value": "8",
+            "value": "1",
             "value_src": "strong"
           },
           "NUM_READ_THREADS": {
@@ -125,7 +125,7 @@
             "value_src": "strong"
           },
           "NUM_WRITE_OUTSTANDING": {
-            "value": "32",
+            "value": "1",
             "value_src": "strong"
           },
           "NUM_WRITE_THREADS": {
@@ -379,7 +379,7 @@
             "value_src": "strong"
           },
           "NUM_READ_OUTSTANDING": {
-            "value": "8",
+            "value": "1",
             "value_src": "strong"
           },
           "NUM_READ_THREADS": {
@@ -387,7 +387,7 @@
             "value_src": "strong"
           },
           "NUM_WRITE_OUTSTANDING": {
-            "value": "32",
+            "value": "1",
             "value_src": "strong"
           },
           "NUM_WRITE_THREADS": {
@@ -540,7 +540,7 @@
             "value_src": "default_prop"
           },
           "FREQ_HZ": {
-            "value": "250000000",
+            "value": "10000000",
             "value_src": "default"
           },
           "HAS_TKEEP": {
@@ -648,7 +648,7 @@
             "value_src": "strong"
           },
           "CLK_DOMAIN": {
-            "value": "top_level_clk_wiz_0_0_clk192",
+            "value": "top_level_clk_wiz_0_1_clk_192",
             "value_src": "strong"
           },
           "FREQ_HZ": {
@@ -722,11 +722,11 @@
             "value_src": "strong"
           },
           "CLK_DOMAIN": {
-            "value": "top_level_xdma_0_0_axi_aclk",
+            "value": "indy_lvds_sys_clk",
             "value_src": "strong"
           },
           "FREQ_HZ": {
-            "value": "250000000",
+            "value": "10000000",
             "value_src": "strong"
           },
           "FREQ_TOLERANCE_HZ": {
@@ -796,15 +796,11 @@
               },
               "FREQ_HZ": {
                 "value": "192000000",
-                "value_src": "ip_prop"
-              },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
+                "value_src": "user_prop"
               },
               "CLK_DOMAIN": {
-                "value": "top_level_clk_wiz_0_0_clk192",
-                "value_src": "default_prop"
+                "value": "top_level_clk_wiz_0_1_clk_192",
+                "value_src": "user_prop"
               }
             },
             "port_maps": {
@@ -845,7 +841,7 @@
               },
               "FREQ_HZ": {
                 "value": "192000000",
-                "value_src": "ip_prop"
+                "value_src": "user_prop"
               },
               "ID_WIDTH": {
                 "value": "0",
@@ -931,13 +927,9 @@
                 "value": "1",
                 "value_src": "auto"
               },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
-              },
               "CLK_DOMAIN": {
-                "value": "top_level_clk_wiz_0_0_clk192",
-                "value_src": "default_prop"
+                "value": "top_level_clk_wiz_0_1_clk_192",
+                "value_src": "user_prop"
               },
               "NUM_READ_THREADS": {
                 "value": "1",
@@ -1070,15 +1062,11 @@
               },
               "FREQ_HZ": {
                 "value": "192000000",
-                "value_src": "ip_prop"
-              },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
+                "value_src": "user_prop"
               },
               "CLK_DOMAIN": {
-                "value": "top_level_clk_wiz_0_0_clk192",
-                "value_src": "default_prop"
+                "value": "top_level_clk_wiz_0_1_clk_192",
+                "value_src": "user_prop"
               }
             }
           },
@@ -1161,6 +1149,14 @@
             "direction": "I",
             "left": "7",
             "right": "0"
+          },
+          "capture_ber_stb": {
+            "direction": "O"
+          },
+          "framing_ber": {
+            "direction": "I",
+            "left": "31",
+            "right": "0"
           }
         }
       },
@@ -1173,15 +1169,11 @@
             "port_maps": {
               "AWADDR": {
                 "physical_name": "S_AXI_SENSOR_EMU_awaddr",
-                "direction": "I",
-                "left": "7",
-                "right": "0"
+                "direction": "I"
               },
               "AWPROT": {
                 "physical_name": "S_AXI_SENSOR_EMU_awprot",
-                "direction": "I",
-                "left": "2",
-                "right": "0"
+                "direction": "I"
               },
               "AWVALID": {
                 "physical_name": "S_AXI_SENSOR_EMU_awvalid",
@@ -1193,15 +1185,11 @@
               },
               "WDATA": {
                 "physical_name": "S_AXI_SENSOR_EMU_wdata",
-                "direction": "I",
-                "left": "31",
-                "right": "0"
+                "direction": "I"
               },
               "WSTRB": {
                 "physical_name": "S_AXI_SENSOR_EMU_wstrb",
-                "direction": "I",
-                "left": "3",
-                "right": "0"
+                "direction": "I"
               },
               "WVALID": {
                 "physical_name": "S_AXI_SENSOR_EMU_wvalid",
@@ -1213,9 +1201,7 @@
               },
               "BRESP": {
                 "physical_name": "S_AXI_SENSOR_EMU_bresp",
-                "direction": "O",
-                "left": "1",
-                "right": "0"
+                "direction": "O"
               },
               "BVALID": {
                 "physical_name": "S_AXI_SENSOR_EMU_bvalid",
@@ -1227,15 +1213,11 @@
               },
               "ARADDR": {
                 "physical_name": "S_AXI_SENSOR_EMU_araddr",
-                "direction": "I",
-                "left": "7",
-                "right": "0"
+                "direction": "I"
               },
               "ARPROT": {
                 "physical_name": "S_AXI_SENSOR_EMU_arprot",
-                "direction": "I",
-                "left": "2",
-                "right": "0"
+                "direction": "I"
               },
               "ARVALID": {
                 "physical_name": "S_AXI_SENSOR_EMU_arvalid",
@@ -1247,15 +1229,11 @@
               },
               "RDATA": {
                 "physical_name": "S_AXI_SENSOR_EMU_rdata",
-                "direction": "O",
-                "left": "31",
-                "right": "0"
+                "direction": "O"
               },
               "RRESP": {
                 "physical_name": "S_AXI_SENSOR_EMU_rresp",
-                "direction": "O",
-                "left": "1",
-                "right": "0"
+                "direction": "O"
               },
               "RVALID": {
                 "physical_name": "S_AXI_SENSOR_EMU_rvalid",
@@ -1392,15 +1370,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 }
               },
@@ -1443,13 +1417,7 @@
                 "right": "0"
               },
               "cfg_reset_hssio": {
-                "direction": "I",
-                "parameters": {
-                  "POLARITY": {
-                    "value": "ACTIVE_LOW",
-                    "value_src": "default_prop"
-                  }
-                }
+                "direction": "I"
               },
               "cal_mask": {
                 "direction": "I",
@@ -1508,15 +1476,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 }
               },
@@ -1579,15 +1543,11 @@
                 "port_maps": {
                   "AWADDR": {
                     "physical_name": "S_AXI_awaddr",
-                    "direction": "I",
-                    "left": "7",
-                    "right": "0"
+                    "direction": "I"
                   },
                   "AWPROT": {
                     "physical_name": "S_AXI_awprot",
-                    "direction": "I",
-                    "left": "2",
-                    "right": "0"
+                    "direction": "I"
                   },
                   "AWVALID": {
                     "physical_name": "S_AXI_awvalid",
@@ -1599,15 +1559,11 @@
                   },
                   "WDATA": {
                     "physical_name": "S_AXI_wdata",
-                    "direction": "I",
-                    "left": "31",
-                    "right": "0"
+                    "direction": "I"
                   },
                   "WSTRB": {
                     "physical_name": "S_AXI_wstrb",
-                    "direction": "I",
-                    "left": "3",
-                    "right": "0"
+                    "direction": "I"
                   },
                   "WVALID": {
                     "physical_name": "S_AXI_wvalid",
@@ -1619,9 +1575,7 @@
                   },
                   "BRESP": {
                     "physical_name": "S_AXI_bresp",
-                    "direction": "O",
-                    "left": "1",
-                    "right": "0"
+                    "direction": "O"
                   },
                   "BVALID": {
                     "physical_name": "S_AXI_bvalid",
@@ -1633,15 +1587,11 @@
                   },
                   "ARADDR": {
                     "physical_name": "S_AXI_araddr",
-                    "direction": "I",
-                    "left": "7",
-                    "right": "0"
+                    "direction": "I"
                   },
                   "ARPROT": {
                     "physical_name": "S_AXI_arprot",
-                    "direction": "I",
-                    "left": "2",
-                    "right": "0"
+                    "direction": "I"
                   },
                   "ARVALID": {
                     "physical_name": "S_AXI_arvalid",
@@ -1653,15 +1603,11 @@
                   },
                   "RDATA": {
                     "physical_name": "S_AXI_rdata",
-                    "direction": "O",
-                    "left": "31",
-                    "right": "0"
+                    "direction": "O"
                   },
                   "RRESP": {
                     "physical_name": "S_AXI_rresp",
-                    "direction": "O",
-                    "left": "1",
-                    "right": "0"
+                    "direction": "O"
                   },
                   "RVALID": {
                     "physical_name": "S_AXI_rvalid",
@@ -1756,15 +1702,11 @@
                       },
                       "FREQ_HZ": {
                         "value": "192000000",
-                        "value_src": "ip_prop"
-                      },
-                      "PHASE": {
-                        "value": "0.0",
-                        "value_src": "ip_prop"
+                        "value_src": "user_prop"
                       },
                       "CLK_DOMAIN": {
-                        "value": "top_level_clk_wiz_0_0_clk192",
-                        "value_src": "default_prop"
+                        "value": "top_level_clk_wiz_0_1_clk_192",
+                        "value_src": "user_prop"
                       }
                     },
                     "port_maps": {
@@ -1800,15 +1742,11 @@
                       },
                       "FREQ_HZ": {
                         "value": "192000000",
-                        "value_src": "ip_prop"
-                      },
-                      "PHASE": {
-                        "value": "0.0",
-                        "value_src": "ip_prop"
+                        "value_src": "user_prop"
                       },
                       "CLK_DOMAIN": {
-                        "value": "top_level_clk_wiz_0_0_clk192",
-                        "value_src": "default_prop"
+                        "value": "top_level_clk_wiz_0_1_clk_192",
+                        "value_src": "user_prop"
                       }
                     }
                   },
@@ -1949,15 +1887,11 @@
                       },
                       "FREQ_HZ": {
                         "value": "192000000",
-                        "value_src": "ip_prop"
-                      },
-                      "PHASE": {
-                        "value": "0.0",
-                        "value_src": "ip_prop"
+                        "value_src": "user_prop"
                       },
                       "CLK_DOMAIN": {
-                        "value": "top_level_clk_wiz_0_0_clk192",
-                        "value_src": "default_prop"
+                        "value": "top_level_clk_wiz_0_1_clk_192",
+                        "value_src": "user_prop"
                       }
                     },
                     "port_maps": {
@@ -1993,15 +1927,11 @@
                       },
                       "FREQ_HZ": {
                         "value": "192000000",
-                        "value_src": "ip_prop"
-                      },
-                      "PHASE": {
-                        "value": "0.0",
-                        "value_src": "ip_prop"
+                        "value_src": "user_prop"
                       },
                       "CLK_DOMAIN": {
-                        "value": "top_level_clk_wiz_0_0_clk192",
-                        "value_src": "default_prop"
+                        "value": "top_level_clk_wiz_0_1_clk_192",
+                        "value_src": "user_prop"
                       }
                     }
                   },
@@ -2074,7 +2004,7 @@
                       },
                       "FREQ_HZ": {
                         "value": "192000000",
-                        "value_src": "ip_prop"
+                        "value_src": "user_prop"
                       },
                       "ID_WIDTH": {
                         "value": "0",
@@ -2160,13 +2090,9 @@
                         "value": "1",
                         "value_src": "auto"
                       },
-                      "PHASE": {
-                        "value": "0.0",
-                        "value_src": "ip_prop"
-                      },
                       "CLK_DOMAIN": {
-                        "value": "top_level_clk_wiz_0_0_clk192",
-                        "value_src": "default_prop"
+                        "value": "top_level_clk_wiz_0_1_clk_192",
+                        "value_src": "user_prop"
                       },
                       "NUM_READ_THREADS": {
                         "value": "1",
@@ -2299,15 +2225,11 @@
                       },
                       "FREQ_HZ": {
                         "value": "192000000",
-                        "value_src": "ip_prop"
-                      },
-                      "PHASE": {
-                        "value": "0.0",
-                        "value_src": "ip_prop"
+                        "value_src": "user_prop"
                       },
                       "CLK_DOMAIN": {
-                        "value": "top_level_clk_wiz_0_0_clk192",
-                        "value_src": "default_prop"
+                        "value": "top_level_clk_wiz_0_1_clk_192",
+                        "value_src": "user_prop"
                       }
                     }
                   },
@@ -2613,15 +2535,11 @@
                 "parameters": {
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 }
               },
@@ -2927,15 +2845,11 @@
             "parameters": {
               "FREQ_HZ": {
                 "value": "192000000",
-                "value_src": "ip_prop"
-              },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
+                "value_src": "user_prop"
               },
               "CLK_DOMAIN": {
-                "value": "top_level_clk_wiz_0_0_clk192",
-                "value_src": "default_prop"
+                "value": "top_level_clk_wiz_0_1_clk_192",
+                "value_src": "user_prop"
               }
             }
           },
@@ -2972,15 +2886,11 @@
             "parameters": {
               "FREQ_HZ": {
                 "value": "192000000",
-                "value_src": "ip_prop"
-              },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
+                "value_src": "user_prop"
               },
               "CLK_DOMAIN": {
-                "value": "top_level_clk_wiz_0_0_clk192",
-                "value_src": "default_prop"
+                "value": "top_level_clk_wiz_0_1_clk_192",
+                "value_src": "user_prop"
               }
             }
           },
@@ -3008,15 +2918,11 @@
             "port_maps": {
               "TDATA": {
                 "physical_name": "missing_hdr_tdata",
-                "direction": "O",
-                "left": "31",
-                "right": "0"
+                "direction": "O"
               },
               "TUSER": {
                 "physical_name": "missing_hdr_tuser",
-                "direction": "O",
-                "left": "63",
-                "right": "0"
+                "direction": "O"
               },
               "TVALID": {
                 "physical_name": "missing_hdr_tvalid",
@@ -3035,9 +2941,7 @@
             "port_maps": {
               "TDATA": {
                 "physical_name": "axis_out_tdata",
-                "direction": "O",
-                "left": "511",
-                "right": "0"
+                "direction": "O"
               },
               "TVALID": {
                 "physical_name": "axis_out_tvalid",
@@ -3086,6 +2990,19 @@
           "dbg_header_detected": {
             "direction": "O",
             "left": "63",
+            "right": "0"
+          },
+          "capture_ber_stb": {
+            "direction": "I"
+          },
+          "lane_select": {
+            "direction": "I",
+            "left": "5",
+            "right": "0"
+          },
+          "framing_ber_out": {
+            "direction": "O",
+            "left": "31",
             "right": "0"
           }
         },
@@ -3141,15 +3058,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 },
                 "port_maps": {
@@ -3196,15 +3109,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 }
               },
@@ -3251,6 +3160,19 @@
               "max_lane_skew": {
                 "direction": "O",
                 "left": "7",
+                "right": "0"
+              },
+              "capture_ber_stb": {
+                "direction": "I"
+              },
+              "lane_select": {
+                "direction": "I",
+                "left": "5",
+                "right": "0"
+              },
+              "framing_ber_out": {
+                "direction": "O",
+                "left": "31",
                 "right": "0"
               }
             }
@@ -3306,15 +3228,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 },
                 "port_maps": {
@@ -3346,15 +3264,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 }
               },
@@ -3434,15 +3348,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 },
                 "port_maps": {
@@ -3497,15 +3407,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 },
                 "port_maps": {
@@ -3537,15 +3443,11 @@
                   },
                   "FREQ_HZ": {
                     "value": "192000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
+                    "value_src": "user_prop"
                   },
                   "CLK_DOMAIN": {
-                    "value": "top_level_clk_wiz_0_0_clk192",
-                    "value_src": "default_prop"
+                    "value": "top_level_clk_wiz_0_1_clk_192",
+                    "value_src": "user_prop"
                   }
                 }
               },
@@ -3583,12 +3485,18 @@
           }
         },
         "nets": {
+          "capture_ber_stb_1": {
+            "ports": [
+              "capture_ber_stb",
+              "lvds_framer/capture_ber_stb"
+            ]
+          },
           "clk_192mhz_clk_192": {
             "ports": [
               "clk",
               "lvds_lane_sync/clk",
-              "lvds_framer/clk",
-              "lvds_reorder/clk"
+              "lvds_reorder/clk",
+              "lvds_framer/clk"
             ]
           },
           "frame_header_1": {
@@ -3601,6 +3509,12 @@
             "ports": [
               "hdr_match_bits",
               "lvds_framer/match_bits"
+            ]
+          },
+          "lane_select_1": {
+            "ports": [
+              "lane_select",
+              "lvds_framer/lane_select"
             ]
           },
           "lvds_bitslip_lvds_bus": {
@@ -3619,6 +3533,12 @@
             "ports": [
               "lvds_framer/dbg_header_detected",
               "dbg_header_detected"
+            ]
+          },
+          "lvds_framer_framing_ber_out": {
+            "ports": [
+              "lvds_framer/framing_ber_out",
+              "framing_ber_out"
             ]
           },
           "lvds_framer_lvds_out": {
@@ -3649,8 +3569,8 @@
             "ports": [
               "resetn",
               "lvds_lane_sync/resetn",
-              "lvds_framer/resetn",
-              "lvds_reorder/resetn"
+              "lvds_reorder/resetn",
+              "lvds_framer/resetn"
             ]
           }
         }
@@ -3759,6 +3679,12 @@
           "lvds_source/LVDS_DP"
         ]
       },
+      "capture_ber_stb_1": {
+        "ports": [
+          "lvds_ctl/capture_ber_stb",
+          "lvds_datapath/capture_ber_stb"
+        ]
+      },
       "clk_192mhz_clk_192": {
         "ports": [
           "clk_192",
@@ -3838,7 +3764,8 @@
       "lvds_ctl_lane_select": {
         "ports": [
           "lvds_ctl/lane_select",
-          "lvds_source/lane_select"
+          "lvds_source/lane_select",
+          "lvds_datapath/lane_select"
         ]
       },
       "lvds_ctl_reset_hssio": {
@@ -3857,6 +3784,12 @@
         "ports": [
           "lvds_source/cal_write_en",
           "lvds_ctl/cal_write_en"
+        ]
+      },
+      "lvds_datapath_framing_ber_out": {
+        "ports": [
+          "lvds_datapath/framing_ber_out",
+          "lvds_ctl/framing_ber"
         ]
       },
       "lvds_frame_and_reorder_framing_errors": {
