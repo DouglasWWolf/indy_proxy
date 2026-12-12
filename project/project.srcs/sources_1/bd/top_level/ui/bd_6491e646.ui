@@ -10,7 +10,7 @@
    "No Loops_Layers":"/misc/clk_1:true|/misc/resetn_1:true|",
    "No Loops_Layout":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0 TLS
 #  -string -flagsOSRD
-preplace port S00_AXI -pg 1 -lvl 0 -x 0 -y 180 -defaultsOSRD
+preplace port S00_AXI -pg 1 -lvl 0 -x -10 -y 180 -defaultsOSRD
 preplace port EEPROM -pg 1 -lvl 6 -x 1240 -y 680 -defaultsOSRD
 preplace port NCT72D_0 -pg 1 -lvl 6 -x 1240 -y 550 -defaultsOSRD
 preplace port NCT72D_1 -pg 1 -lvl 6 -x 1240 -y 570 -defaultsOSRD
@@ -20,8 +20,8 @@ preplace port port-id_CHIP_VDDLVDS -pg 1 -lvl 6 -x 1240 -y 390 -defaultsOSRD
 preplace port port-id_CHIP_VDDA -pg 1 -lvl 6 -x 1240 -y 410 -defaultsOSRD
 preplace port port-id_CHIP_RESET_N -pg 1 -lvl 6 -x 1240 -y 430 -defaultsOSRD
 preplace port port-id_LVL_TRSL_OE_N -pg 1 -lvl 6 -x 1240 -y 450 -defaultsOSRD
-preplace port port-id_clk -pg 1 -lvl 0 -x 0 -y 200 -defaultsOSRD
-preplace port port-id_resetn -pg 1 -lvl 0 -x 0 -y 220 -defaultsOSRD
+preplace port port-id_clk -pg 1 -lvl 0 -x -10 -y 200 -defaultsOSRD
+preplace port port-id_resetn -pg 1 -lvl 0 -x -10 -y 220 -defaultsOSRD
 preplace port port-id_UCI_ADC_SCK -pg 1 -lvl 6 -x 1240 -y 1110 -defaultsOSRD
 preplace port port-id_UCI_ADC_MOSI -pg 1 -lvl 6 -x 1240 -y 1130 -defaultsOSRD
 preplace port port-id_UCI_ADC_MISO -pg 1 -lvl 6 -x 1240 -y 1150 -defaultsOSRD -right
@@ -36,10 +36,10 @@ preplace port port-id_AUX_ADC_MISO -pg 1 -lvl 6 -x 1240 -y 200 -defaultsOSRD -ri
 preplace port port-id_CHIP_CLAMP -pg 1 -lvl 6 -x 1240 -y 310 -defaultsOSRD -right
 preplace port port-id_CHIP_DETECT -pg 1 -lvl 6 -x 1240 -y 330 -defaultsOSRD -right
 preplace port port-id_OTP_ENAB -pg 1 -lvl 6 -x 1240 -y 980 -defaultsOSRD
-preplace portBus C1_0 -pg 1 -lvl 0 -x 0 -y 120 -defaultsOSRD -left
-preplace portBus C1_1 -pg 1 -lvl 0 -x 0 -y 60 -defaultsOSRD -left
-preplace portBus qsfp_rst_l -pg 1 -lvl 0 -x 0 -y 280 -defaultsOSRD -left
-preplace portBus qsfp_lp -pg 1 -lvl 0 -x 0 -y 300 -defaultsOSRD -left
+preplace portBus C1_0 -pg 1 -lvl 0 -x -10 -y 120 -defaultsOSRD -left
+preplace portBus C1_1 -pg 1 -lvl 0 -x -10 -y 60 -defaultsOSRD -left
+preplace portBus qsfp_rst_l -pg 1 -lvl 0 -x -10 -y 280 -defaultsOSRD -left
+preplace portBus qsfp_lp -pg 1 -lvl 0 -x -10 -y 300 -defaultsOSRD -left
 preplace portBus UCI_ADC_CSN -pg 1 -lvl 6 -x 1240 -y 1090 -defaultsOSRD
 preplace portBus DIG_ADC_CSN -pg 1 -lvl 6 -x 1240 -y 870 -defaultsOSRD
 preplace portBus AUX_ADC_CSN -pg 1 -lvl 6 -x 1240 -y 220 -defaultsOSRD
@@ -55,6 +55,8 @@ preplace inst aux_adc_bank -pg 1 -lvl 5 -x 1070 -y 140 -defaultsOSRD -pinDir S_A
 preplace inst eeprom -pg 1 -lvl 5 -x 1070 -y 660 -defaultsOSRD -pinDir S_AXI left -pinY S_AXI 20L -pinDir EEPROM right -pinY EEPROM 20R -pinDir clk left -pinY clk 40L -pinDir resetn left -pinY resetn 60L
 preplace inst TEC -pg 1 -lvl 5 -x 1070 -y 530 -defaultsOSRD -pinDir NCT72D_0 right -pinY NCT72D_0 20R -pinDir NCT72D_1 right -pinY NCT72D_1 40R -pinDir S_AXI left -pinY S_AXI 20L -pinDir clk left -pinY clk 40L -pinDir resetn left -pinY resetn 60L
 preplace netloc AUX_ADC_MISO_1 1 5 1 NJ 200
+preplace netloc CHIP_DETECT_1 1 5 1 NJ 330
+preplace netloc CLAMPN_1 1 5 1 NJ 310
 preplace netloc DIG_ADC_MISO_1 1 5 1 NJ 850
 preplace netloc FPGA_FAN_TACH_1 1 5 1 NJ 960
 preplace netloc PCB_FAN_TACH_1 1 5 1 NJ 1000
@@ -74,15 +76,13 @@ preplace netloc chip_power_ctl_chip_vdda 1 5 1 NJ 410
 preplace netloc chip_power_ctl_chip_vddio 1 5 1 NJ 350
 preplace netloc chip_power_ctl_chip_vddlvds 1 5 1 NJ 390
 preplace netloc chip_power_ctl_lvl_trsl_oe_n 1 5 1 NJ 450
-preplace netloc clk_1 1 0 5 NJ 200 NJ 200 NJ 200 600 100 920
+preplace netloc clk_1 1 0 5 NJ 200 NJ 200 NJ 200 610 100 930
 preplace netloc ilconstant_0_dout 1 0 3 NJ 120 NJ 120 NJ
 preplace netloc ilconstant_1_dout 1 0 2 NJ 60 NJ
+preplace netloc misc_otp_enable 1 5 1 N 980
 preplace netloc qsfp_pins_qsfp_lp 1 0 1 NJ 300
 preplace netloc qsfp_pins_qsfp_rst_l 1 0 1 NJ 280
-preplace netloc resetn_1 1 0 5 NJ 220 NJ 220 NJ 220 620 120 900
-preplace netloc CLAMPN_1 1 5 1 NJ 310
-preplace netloc CHIP_DETECT_1 1 5 1 NJ 330
-preplace netloc misc_otp_enable 1 5 1 N 980
+preplace netloc resetn_1 1 0 5 NJ 220 NJ 220 NJ 220 630 120 910
 preplace netloc S00_AXI_1 1 0 4 NJ 180 NJ 180 NJ 180 NJ
 preplace netloc S_AXI_1 1 4 1 N 960
 preplace netloc S_AXI_2 1 4 1 N 550
@@ -94,11 +94,11 @@ preplace netloc TEC_NCT72D_1 1 5 1 NJ 570
 preplace netloc eeprom_iic_IIC 1 5 1 NJ 680
 preplace netloc smartconnect_0_M00_AXI 1 4 1 N 310
 preplace netloc smartconnect_M02_AXI 1 4 1 N 680
-levelinfo -pg 1 0 130 330 510 760 1070 1240
-pagesize -pg 1 -db -bbox -sgen -160 0 1430 1200
+levelinfo -pg 1 -10 130 330 510 760 1070 1240
+pagesize -pg 1 -db -bbox -sgen -170 0 1430 1200
 ",
    "No Loops_ScaleFactor":"1.0",
-   "No Loops_TopLeft":"600,591",
+   "No Loops_TopLeft":"600,3",
    "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0 TLS
 #  -string -flagsOSRD
 preplace inst framegen_ctl_0 -pg 1 -lvl 1 -x 120 -y 80 -defaultsOSRD

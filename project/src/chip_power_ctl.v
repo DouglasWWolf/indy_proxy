@@ -136,7 +136,7 @@ localparam REG_DETECT_CTL = 3;
     @register Reports clamp state
     @field    clamp_state  1 0 RO  N/A 1=Open, 0=Closed
     @field    clamp_opened 1 1 W1C 0   1 = The clamp was opened, write 1 to clear
-    @field    chip_absent  1 2 RO  N/A 1=No chip, 0=Chip present 
+    @field    chip_present 1 2 RO  N/A 1=Chip Present, 0=No chip present 
 */
 localparam REG_DETECT = 4;
 
@@ -241,7 +241,7 @@ localparam LEVELSHIFT_ENABLED  = 0;
 localparam LEVELSHIFT_DISABLED = 1;
 localparam CLAMP_OPEN   = 1;
 localparam CLAMP_CLOSED = 0;
-localparam CHIP_ABSENT  = 1;
+localparam CHIP_ABSENT  = 0;
 
 
 // This register provides a power override for various signals that

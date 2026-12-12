@@ -351,12 +351,12 @@
 //     NAME                           WID   POS TYPE RESET       DESCRIPTION
 //     clamp_state                    1       0 RO   N/A         1=Open, 0=Closed
 //     clamp_opened                   1       1 W1C  0           1 = The clamp was opened, write 1 to clear
-//     chip_absent                    1       2 RO   N/A         1=No chip, 0=Chip present
+//     chip_present                   1       2 RO   N/A         1=Chip Present, 0=No chip present
 //
 #define CHIP_DETECT                                                  0x0000000000001210ULL
 #define CHIP_DETECT_clamp_state                                      0x0100000000001210ULL
 #define CHIP_DETECT_clamp_opened                                     0x0101000000001210ULL
-#define CHIP_DETECT_chip_absent                                      0x0102000000001210ULL
+#define CHIP_DETECT_chip_present                                     0x0102000000001210ULL
 
 
 //
@@ -485,6 +485,7 @@
 // Size:        32-bits
 // Type:        Read/Write
 // Description: Selects the LVDS lane that will be read when reading LVDS_CAL_WORD
+//              and when reading LVDS_FRAMING_BER.
 //              Valid values are 0 thru 63
 //
 #define LVDS_LANE_SELECT                                             0x0000000000001408ULL
@@ -524,8 +525,8 @@
 // Register:    LVDS_HDR_MATCH_BITS
 // Size:        32-bits
 // Type:        Read/Write
-// Description: Defines the number of bits of LVDS_FRAME_HDR that must match the data in the LVDS
-//              lane in order for LVDS lane data to be recognized as a frame-header.
+// Description: Defines the number of bits of LVDS_FRAME_HEADERthat must match the data in
+//              the LVDS lane in order for LVDS lane data to be recognized as a frame-header.
 //              Valid values are 1 thru 32.  Default value is 32.
 //
 #define LVDS_HDR_MATCH_BITS                                          0x0000000000001418ULL
@@ -610,6 +611,17 @@
 //              This is cleared by writing a 1 to register LVDS_CLEAR_ERRORS.
 //
 #define LVDS_PRBS_ERR                                                0x4000000000001450ULL
+
+
+//
+// Register:    LVDS_FRAMING_BER
+// Size:        32-bits
+// Type:        Read/Write
+// Description: The number of framing-bit errors detected in the selected LVDS lane.
+//              Accumulated framing-bit errors are captured by writing any value to
+//              this register
+//
+#define LVDS_FRAMING_BER                                             0x0000000000001458ULL
 
 
 //
