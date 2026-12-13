@@ -218,6 +218,12 @@ set_property -dict { PACKAGE_PIN AJ26 IOSTANDARD LVCMOS18 } [get_ports NCT72D_0_
 set_property -dict { PACKAGE_PIN AK18 IOSTANDARD LVCMOS18 } [get_ports NCT72D_1_scl_io ];
 set_property -dict { PACKAGE_PIN AK19 IOSTANDARD LVCMOS18 } [get_ports NCT72D_1_sda_io ];
 
-
+#
+#  TEC signals
+#
+set_property -dict {PACKAGE_PIN A11    IOSTANDARD LVCMOS18} [get_ports TEC1_EN     ];  # IO Bank 91
+set_property -dict {PACKAGE_PIN AT15   IOSTANDARD LVCMOS18} [get_ports TEC1_OC     ];  # IO Bank 65
+set_property -dict {PACKAGE_PIN AN13   IOSTANDARD LVCMOS18} [get_ports TEC1_PWM_MNS];  # IO Bank 65     Board signal name: PWM1-_FPGA
+set_property -dict {PACKAGE_PIN AJ14   IOSTANDARD LVCMOS18} [get_ports TEC1_PWM_PLS];  # IO Bank 65     Board signal name: PWM1+_FPGA
 
 

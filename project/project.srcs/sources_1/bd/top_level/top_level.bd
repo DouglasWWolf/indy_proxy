@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xD4183D6AA6067ED8",
+      "boundary_crc": "0x478BD19D9B7A0019",
       "device": "xcku15p-ffve1517-3-e",
       "gen_directory": "../../../../project.gen/sources_1/bd/top_level",
       "name": "top_level",
@@ -87,7 +87,9 @@
             "i2c_master": "",
             "axi_iic": ""
           },
-          "tec_ctl": ""
+          "tec_ctl": "",
+          "tec_test_ctl": "",
+          "tec": ""
         }
       },
       "uw_engine": ""
@@ -653,6 +655,18 @@
       },
       "OTP_ENAB": {
         "direction": "O"
+      },
+      "TEC1_PWM_MNS": {
+        "direction": "O"
+      },
+      "TEC1_PWM_PLS": {
+        "direction": "O"
+      },
+      "TEC1_EN": {
+        "direction": "O"
+      },
+      "TEC1_OC": {
+        "direction": "I"
       }
     },
     "components": {
@@ -6375,7 +6389,7 @@
                 "value_src": "strong"
               },
               "NUM_READ_OUTSTANDING": {
-                "value": "1",
+                "value": "8",
                 "value_src": "strong"
               },
               "NUM_READ_THREADS": {
@@ -6383,7 +6397,7 @@
                 "value_src": "strong"
               },
               "NUM_WRITE_OUTSTANDING": {
-                "value": "1",
+                "value": "32",
                 "value_src": "strong"
               },
               "NUM_WRITE_THREADS": {
@@ -6631,7 +6645,7 @@
                 "value_src": "strong"
               },
               "NUM_READ_OUTSTANDING": {
-                "value": "1",
+                "value": "8",
                 "value_src": "strong"
               },
               "NUM_READ_THREADS": {
@@ -6639,7 +6653,7 @@
                 "value_src": "strong"
               },
               "NUM_WRITE_OUTSTANDING": {
-                "value": "1",
+                "value": "32",
                 "value_src": "strong"
               },
               "NUM_WRITE_THREADS": {
@@ -6786,7 +6800,7 @@
                 "value_src": "default_prop"
               },
               "FREQ_HZ": {
-                "value": "10000000",
+                "value": "250000000",
                 "value_src": "default"
               },
               "HAS_TKEEP": {
@@ -7144,6 +7158,18 @@
           },
           "OTP_ENAB": {
             "direction": "O"
+          },
+          "TEC1_PWM_MNS": {
+            "direction": "O"
+          },
+          "TEC1_PWM_PLS": {
+            "direction": "O"
+          },
+          "TEC1_EN": {
+            "direction": "O"
+          },
+          "TEC1_OC": {
+            "direction": "I"
           }
         },
         "components": {
@@ -7645,6 +7671,10 @@
                     "value": "AXI4LITE",
                     "value_src": "constant"
                   },
+                  "FREQ_HZ": {
+                    "value": "250000000",
+                    "value_src": "user_prop"
+                  },
                   "ID_WIDTH": {
                     "value": "0",
                     "value_src": "constant"
@@ -7728,6 +7758,26 @@
                   "MAX_BURST_LENGTH": {
                     "value": "1",
                     "value_src": "auto"
+                  },
+                  "CLK_DOMAIN": {
+                    "value": "top_level_xdma_0_0_axi_aclk",
+                    "value_src": "default_prop"
+                  },
+                  "NUM_READ_THREADS": {
+                    "value": "1",
+                    "value_src": "user_prop"
+                  },
+                  "NUM_WRITE_THREADS": {
+                    "value": "1",
+                    "value_src": "user_prop"
+                  },
+                  "RUSER_BITS_PER_BYTE": {
+                    "value": "0",
+                    "value_src": "user_prop"
+                  },
+                  "WUSER_BITS_PER_BYTE": {
+                    "value": "0",
+                    "value_src": "user_prop"
                   }
                 },
                 "memory_map_ref": "S_AXI",
@@ -7841,6 +7891,14 @@
                   "ASSOCIATED_RESET": {
                     "value": "resetn",
                     "value_src": "constant"
+                  },
+                  "FREQ_HZ": {
+                    "value": "250000000",
+                    "value_src": "user_prop"
+                  },
+                  "CLK_DOMAIN": {
+                    "value": "top_level_xdma_0_0_axi_aclk",
+                    "value_src": "default_prop"
                   }
                 }
               },
@@ -7888,7 +7946,7 @@
             "inst_hier_path": "misc/smartconnect",
             "parameters": {
               "NUM_MI": {
-                "value": "7"
+                "value": "8"
               },
               "NUM_SI": {
                 "value": "1"
@@ -7914,7 +7972,8 @@
                   "M03_AXI",
                   "M04_AXI",
                   "M05_AXI",
-                  "M06_AXI"
+                  "M06_AXI",
+                  "M07_AXI"
                 ]
               },
               "M00_AXI": {
@@ -8068,6 +8127,31 @@
                 }
               },
               "M06_AXI": {
+                "mode": "Master",
+                "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
+                "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+                "parameters": {
+                  "NUM_READ_OUTSTANDING": {
+                    "value": "8"
+                  },
+                  "NUM_READ_THREADS": {
+                    "value": "1"
+                  },
+                  "NUM_WRITE_OUTSTANDING": {
+                    "value": "32"
+                  },
+                  "NUM_WRITE_THREADS": {
+                    "value": "1"
+                  },
+                  "RUSER_BITS_PER_BYTE": {
+                    "value": "0"
+                  },
+                  "WUSER_BITS_PER_BYTE": {
+                    "value": "0"
+                  }
+                }
+              },
+              "M07_AXI": {
                 "mode": "Master",
                 "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
                 "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
@@ -8578,6 +8662,10 @@
                         "value": "AXI4LITE",
                         "value_src": "constant"
                       },
+                      "FREQ_HZ": {
+                        "value": "250000000",
+                        "value_src": "user_prop"
+                      },
                       "ID_WIDTH": {
                         "value": "0",
                         "value_src": "constant"
@@ -8661,6 +8749,26 @@
                       "MAX_BURST_LENGTH": {
                         "value": "1",
                         "value_src": "auto"
+                      },
+                      "CLK_DOMAIN": {
+                        "value": "top_level_xdma_0_0_axi_aclk",
+                        "value_src": "default_prop"
+                      },
+                      "NUM_READ_THREADS": {
+                        "value": "1",
+                        "value_src": "user_prop"
+                      },
+                      "NUM_WRITE_THREADS": {
+                        "value": "1",
+                        "value_src": "user_prop"
+                      },
+                      "RUSER_BITS_PER_BYTE": {
+                        "value": "0",
+                        "value_src": "user_prop"
+                      },
+                      "WUSER_BITS_PER_BYTE": {
+                        "value": "0",
+                        "value_src": "user_prop"
                       }
                     },
                     "memory_map_ref": "S_AXI",
@@ -8774,6 +8882,14 @@
                       "ASSOCIATED_RESET": {
                         "value": "resetn",
                         "value_src": "constant"
+                      },
+                      "FREQ_HZ": {
+                        "value": "250000000",
+                        "value_src": "user_prop"
+                      },
+                      "CLK_DOMAIN": {
+                        "value": "top_level_xdma_0_0_axi_aclk",
+                        "value_src": "default_prop"
                       }
                     }
                   },
@@ -10127,6 +10243,11 @@
                 "mode": "Slave",
                 "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
                 "vlnv": "xilinx.com:interface:aximm_rtl:1.0"
+              },
+              "S_TEST_AXI": {
+                "mode": "Slave",
+                "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
+                "vlnv": "xilinx.com:interface:aximm_rtl:1.0"
               }
             },
             "ports": {
@@ -10134,6 +10255,18 @@
                 "direction": "I"
               },
               "resetn": {
+                "direction": "I"
+              },
+              "pwm_a": {
+                "direction": "O"
+              },
+              "pwm_b": {
+                "direction": "O"
+              },
+              "tec_en": {
+                "direction": "O"
+              },
+              "tec_oc": {
                 "direction": "I"
               }
             },
@@ -11591,6 +11724,325 @@
                     "right": "0"
                   }
                 }
+              },
+              "tec_test_ctl": {
+                "vlnv": "xilinx.com:module_ref:tec_test_ctl:1.0",
+                "ip_revision": "1",
+                "xci_name": "top_level_tec_test_ctl_0_0",
+                "xci_path": "ip/top_level_tec_test_ctl_0_0/top_level_tec_test_ctl_0_0.xci",
+                "inst_hier_path": "misc/TEC/tec_test_ctl",
+                "reference_info": {
+                  "ref_type": "hdl",
+                  "ref_name": "tec_test_ctl",
+                  "boundary_crc": "0x0"
+                },
+                "interface_ports": {
+                  "S_AXI": {
+                    "mode": "Slave",
+                    "vlnv_bus_definition": "xilinx.com:interface:aximm:1.0",
+                    "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+                    "parameters": {
+                      "DATA_WIDTH": {
+                        "value": "32",
+                        "value_src": "constant"
+                      },
+                      "PROTOCOL": {
+                        "value": "AXI4LITE",
+                        "value_src": "constant"
+                      },
+                      "ID_WIDTH": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "ADDR_WIDTH": {
+                        "value": "8",
+                        "value_src": "auto"
+                      },
+                      "AWUSER_WIDTH": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "ARUSER_WIDTH": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "WUSER_WIDTH": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "RUSER_WIDTH": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "BUSER_WIDTH": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "READ_WRITE_MODE": {
+                        "value": "READ_WRITE",
+                        "value_src": "constant"
+                      },
+                      "HAS_BURST": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "HAS_LOCK": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "HAS_PROT": {
+                        "value": "1",
+                        "value_src": "constant"
+                      },
+                      "HAS_CACHE": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "HAS_QOS": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "HAS_REGION": {
+                        "value": "0",
+                        "value_src": "constant"
+                      },
+                      "HAS_WSTRB": {
+                        "value": "1",
+                        "value_src": "constant"
+                      },
+                      "HAS_BRESP": {
+                        "value": "1",
+                        "value_src": "constant"
+                      },
+                      "HAS_RRESP": {
+                        "value": "1",
+                        "value_src": "constant"
+                      },
+                      "SUPPORTS_NARROW_BURST": {
+                        "value": "0",
+                        "value_src": "auto"
+                      },
+                      "NUM_READ_OUTSTANDING": {
+                        "value": "1",
+                        "value_src": "auto"
+                      },
+                      "NUM_WRITE_OUTSTANDING": {
+                        "value": "1",
+                        "value_src": "auto"
+                      },
+                      "MAX_BURST_LENGTH": {
+                        "value": "1",
+                        "value_src": "auto"
+                      }
+                    },
+                    "memory_map_ref": "S_AXI",
+                    "port_maps": {
+                      "AWADDR": {
+                        "physical_name": "S_AXI_AWADDR",
+                        "direction": "I",
+                        "left": "7",
+                        "right": "0"
+                      },
+                      "AWPROT": {
+                        "physical_name": "S_AXI_AWPROT",
+                        "direction": "I",
+                        "left": "2",
+                        "right": "0"
+                      },
+                      "AWVALID": {
+                        "physical_name": "S_AXI_AWVALID",
+                        "direction": "I"
+                      },
+                      "AWREADY": {
+                        "physical_name": "S_AXI_AWREADY",
+                        "direction": "O"
+                      },
+                      "WDATA": {
+                        "physical_name": "S_AXI_WDATA",
+                        "direction": "I",
+                        "left": "31",
+                        "right": "0"
+                      },
+                      "WSTRB": {
+                        "physical_name": "S_AXI_WSTRB",
+                        "direction": "I",
+                        "left": "3",
+                        "right": "0"
+                      },
+                      "WVALID": {
+                        "physical_name": "S_AXI_WVALID",
+                        "direction": "I"
+                      },
+                      "WREADY": {
+                        "physical_name": "S_AXI_WREADY",
+                        "direction": "O"
+                      },
+                      "BRESP": {
+                        "physical_name": "S_AXI_BRESP",
+                        "direction": "O",
+                        "left": "1",
+                        "right": "0"
+                      },
+                      "BVALID": {
+                        "physical_name": "S_AXI_BVALID",
+                        "direction": "O"
+                      },
+                      "BREADY": {
+                        "physical_name": "S_AXI_BREADY",
+                        "direction": "I"
+                      },
+                      "ARADDR": {
+                        "physical_name": "S_AXI_ARADDR",
+                        "direction": "I",
+                        "left": "7",
+                        "right": "0"
+                      },
+                      "ARPROT": {
+                        "physical_name": "S_AXI_ARPROT",
+                        "direction": "I",
+                        "left": "2",
+                        "right": "0"
+                      },
+                      "ARVALID": {
+                        "physical_name": "S_AXI_ARVALID",
+                        "direction": "I"
+                      },
+                      "ARREADY": {
+                        "physical_name": "S_AXI_ARREADY",
+                        "direction": "O"
+                      },
+                      "RDATA": {
+                        "physical_name": "S_AXI_RDATA",
+                        "direction": "O",
+                        "left": "31",
+                        "right": "0"
+                      },
+                      "RRESP": {
+                        "physical_name": "S_AXI_RRESP",
+                        "direction": "O",
+                        "left": "1",
+                        "right": "0"
+                      },
+                      "RVALID": {
+                        "physical_name": "S_AXI_RVALID",
+                        "direction": "O"
+                      },
+                      "RREADY": {
+                        "physical_name": "S_AXI_RREADY",
+                        "direction": "I"
+                      }
+                    }
+                  }
+                },
+                "ports": {
+                  "clk": {
+                    "type": "clk",
+                    "direction": "I",
+                    "parameters": {
+                      "ASSOCIATED_BUSIF": {
+                        "value": "S_AXI",
+                        "value_src": "constant"
+                      },
+                      "ASSOCIATED_RESET": {
+                        "value": "resetn",
+                        "value_src": "constant"
+                      }
+                    }
+                  },
+                  "resetn": {
+                    "type": "rst",
+                    "direction": "I",
+                    "parameters": {
+                      "POLARITY": {
+                        "value": "ACTIVE_LOW",
+                        "value_src": "constant"
+                      }
+                    }
+                  },
+                  "duty_cycle": {
+                    "direction": "O",
+                    "left": "11",
+                    "right": "0"
+                  },
+                  "output_en": {
+                    "direction": "O"
+                  },
+                  "oc_clear_stb": {
+                    "direction": "O"
+                  },
+                  "oc_fault": {
+                    "direction": "I"
+                  },
+                  "oc_latched": {
+                    "direction": "I"
+                  },
+                  "tec_power": {
+                    "direction": "I"
+                  }
+                }
+              },
+              "tec": {
+                "vlnv": "xilinx.com:module_ref:tec:1.0",
+                "ip_revision": "1",
+                "xci_name": "top_level_tec_0_0",
+                "xci_path": "ip/top_level_tec_0_0/top_level_tec_0_0.xci",
+                "inst_hier_path": "misc/TEC/tec",
+                "reference_info": {
+                  "ref_type": "hdl",
+                  "ref_name": "tec",
+                  "boundary_crc": "0x0"
+                },
+                "ports": {
+                  "clk": {
+                    "type": "clk",
+                    "direction": "I",
+                    "parameters": {
+                      "ASSOCIATED_RESET": {
+                        "value": "resetn",
+                        "value_src": "constant"
+                      }
+                    }
+                  },
+                  "resetn": {
+                    "type": "rst",
+                    "direction": "I",
+                    "parameters": {
+                      "POLARITY": {
+                        "value": "ACTIVE_LOW",
+                        "value_src": "constant"
+                      }
+                    }
+                  },
+                  "power_en": {
+                    "direction": "I"
+                  },
+                  "async_oc": {
+                    "direction": "I"
+                  },
+                  "oc_latched": {
+                    "direction": "O"
+                  },
+                  "oc_clear_stb": {
+                    "direction": "I"
+                  },
+                  "oc_fault": {
+                    "direction": "O"
+                  },
+                  "tec_enable": {
+                    "direction": "O"
+                  },
+                  "duty_cycle": {
+                    "direction": "I",
+                    "left": "11",
+                    "right": "0"
+                  },
+                  "pwm_a": {
+                    "direction": "O"
+                  },
+                  "pwm_b": {
+                    "direction": "O"
+                  }
+                }
               }
             },
             "interface_nets": {
@@ -11598,6 +12050,12 @@
                 "interface_ports": [
                   "S_AXI",
                   "tec_ctl/S_AXI"
+                ]
+              },
+              "S_TEST_AXI_1": {
+                "interface_ports": [
+                  "S_TEST_AXI",
+                  "tec_test_ctl/S_AXI"
                 ]
               },
               "axi_iic_0_IIC": {
@@ -11619,7 +12077,9 @@
                   "clk",
                   "nct72d_0/clk",
                   "nct72d_1/clk",
-                  "tec_ctl/clk"
+                  "tec_ctl/clk",
+                  "tec/clk",
+                  "tec_test_ctl/clk"
                 ]
               },
               "nct72d_0_error": {
@@ -11663,7 +12123,9 @@
                   "resetn",
                   "nct72d_0/resetn",
                   "nct72d_1/resetn",
-                  "tec_ctl/resetn"
+                  "tec_ctl/resetn",
+                  "tec/resetn",
+                  "tec_test_ctl/resetn"
                 ]
               },
               "tec_ctl_clear_sensor_err_stb_0": {
@@ -11676,6 +12138,61 @@
                 "ports": [
                   "tec_ctl/clear_sensor_err_stb_1",
                   "nct72d_1/clear_error_stb"
+                ]
+              },
+              "tec_ctl_tec_enable": {
+                "ports": [
+                  "tec/tec_enable",
+                  "tec_en",
+                  "tec_test_ctl/tec_power"
+                ]
+              },
+              "tec_oc_1": {
+                "ports": [
+                  "tec_oc",
+                  "tec/async_oc"
+                ]
+              },
+              "tec_oc_fault": {
+                "ports": [
+                  "tec/oc_fault",
+                  "tec_test_ctl/oc_fault"
+                ]
+              },
+              "tec_oc_latched": {
+                "ports": [
+                  "tec/oc_latched",
+                  "tec_test_ctl/oc_latched"
+                ]
+              },
+              "tec_pwm_a": {
+                "ports": [
+                  "tec/pwm_a",
+                  "pwm_a"
+                ]
+              },
+              "tec_pwm_b": {
+                "ports": [
+                  "tec/pwm_b",
+                  "pwm_b"
+                ]
+              },
+              "tec_test_ctl_duty_cycle": {
+                "ports": [
+                  "tec_test_ctl/duty_cycle",
+                  "tec/duty_cycle"
+                ]
+              },
+              "tec_test_ctl_oc_clear_stb": {
+                "ports": [
+                  "tec_test_ctl/oc_clear_stb",
+                  "tec/oc_clear_stb"
+                ]
+              },
+              "tec_test_ctl_output_en": {
+                "ports": [
+                  "tec_test_ctl/output_en",
+                  "tec/power_en"
                 ]
               }
             }
@@ -11716,6 +12233,12 @@
             "interface_ports": [
               "aux_adc_bank/S_AXI_CTL",
               "smartconnect/M05_AXI"
+            ]
+          },
+          "S_TEST_AXI_1": {
+            "interface_ports": [
+              "TEC/S_TEST_AXI",
+              "smartconnect/M07_AXI"
             ]
           },
           "TEC_NCT72D_0": {
@@ -11784,6 +12307,30 @@
             "ports": [
               "PCB_FAN_TACH",
               "misc/pcb_fan_tach"
+            ]
+          },
+          "TEC1_OC_1": {
+            "ports": [
+              "TEC1_OC",
+              "TEC/tec_oc"
+            ]
+          },
+          "TEC_pwm_a": {
+            "ports": [
+              "TEC/pwm_a",
+              "TEC1_PWM_MNS"
+            ]
+          },
+          "TEC_pwm_b": {
+            "ports": [
+              "TEC/pwm_b",
+              "TEC1_PWM_PLS"
+            ]
+          },
+          "TEC_tec_en": {
+            "ports": [
+              "TEC/tec_en",
+              "TEC1_EN"
             ]
           },
           "UCI_ADC_MISO_1": {
@@ -11992,7 +12539,7 @@
                 "value_src": "default"
               },
               "FREQ_HZ": {
-                "value": "250000000",
+                "value": "192000000",
                 "value_src": "default"
               },
               "HAS_BRESP": {
@@ -12319,7 +12866,7 @@
                 "value_src": "default"
               },
               "FREQ_HZ": {
-                "value": "250000000",
+                "value": "192000000",
                 "value_src": "default"
               },
               "HAS_BRESP": {
@@ -12646,7 +13193,7 @@
                 "value_src": "strong"
               },
               "FREQ_HZ": {
-                "value": "250000000",
+                "value": "192000000",
                 "value_src": "strong"
               },
               "HAS_BRESP": {
@@ -12698,7 +13245,7 @@
                 "value_src": "strong"
               },
               "NUM_READ_OUTSTANDING": {
-                "value": "1",
+                "value": "8",
                 "value_src": "strong"
               },
               "NUM_READ_THREADS": {
@@ -12706,7 +13253,7 @@
                 "value_src": "strong"
               },
               "NUM_WRITE_OUTSTANDING": {
-                "value": "1",
+                "value": "32",
                 "value_src": "strong"
               },
               "NUM_WRITE_THREADS": {
@@ -13289,6 +13836,12 @@
           "misc/PCB_FAN_TACH"
         ]
       },
+      "TEC1_OC_1": {
+        "ports": [
+          "TEC1_OC",
+          "misc/TEC1_OC"
+        ]
+      },
       "UCI_ADC_MISO_1": {
         "ports": [
           "UCI_ADC_MISO",
@@ -13480,6 +14033,24 @@
         "ports": [
           "misc/OTP_ENAB",
           "OTP_ENAB"
+        ]
+      },
+      "misc_TEC1_EN": {
+        "ports": [
+          "misc/TEC1_EN",
+          "TEC1_EN"
+        ]
+      },
+      "misc_TEC1_PWM_MNS": {
+        "ports": [
+          "misc/TEC1_PWM_MNS",
+          "TEC1_PWM_MNS"
+        ]
+      },
+      "misc_TEC1_PWM_PLS": {
+        "ports": [
+          "misc/TEC1_PWM_PLS",
+          "TEC1_PWM_PLS"
         ]
       },
       "misc_UCI_ADC_CSN": {
@@ -13752,6 +14323,11 @@
               "SEG_tec_ctl_reg0": {
                 "address_block": "/misc/TEC/tec_ctl/S_AXI/reg0",
                 "offset": "0x0000000000001C00",
+                "range": "256"
+              },
+              "SEG_tec_test_ctl_reg0": {
+                "address_block": "/misc/TEC/tec_test_ctl/S_AXI/reg0",
+                "offset": "0x0000000000001D00",
                 "range": "256"
               },
               "SEG_uw_ctl_reg0": {

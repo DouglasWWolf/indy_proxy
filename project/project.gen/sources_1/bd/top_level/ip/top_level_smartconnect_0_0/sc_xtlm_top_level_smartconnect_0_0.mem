@@ -285,9 +285,9 @@ M02_AXI.CONFIG.NUM_WRITE_THREADS 1
 M02_AXI.CONFIG.RUSER_BITS_PER_BYTE 0
 M02_AXI.CONFIG.WUSER_BITS_PER_BYTE 0
 M02_AXI.CONFIG.INSERT_VIP 0
-M02_AXI.CONFIG.EP_CLK_DOMAIN top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk
-M02_AXI.CONFIG.EP_FREQ_HZ 250000000 250000000 250000000 250000000 250000000 250000000 250000000
-M02_AXI.CONFIG.EP_PHASE 0.0 0.0 0.0 0.0 0.0 0.0 0.0
+M02_AXI.CONFIG.EP_CLK_DOMAIN top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk top_level_xdma_0_0_axi_aclk
+M02_AXI.CONFIG.EP_FREQ_HZ 250000000 250000000 250000000 250000000 250000000 250000000 250000000 250000000
+M02_AXI.CONFIG.EP_PHASE 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0
 M02_AXI.CONFIG.CLK_DOMAIN top_level_xdma_0_0_axi_aclk
 M02_AXI.CONFIG.FREQ_HZ 250000000
 M02_AXI.CONFIG.PHASE 0.0

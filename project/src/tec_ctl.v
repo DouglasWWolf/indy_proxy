@@ -34,6 +34,7 @@ module tec_ctl # (parameter AW=8)
     output reg[1:0] clear_sensor_err_stb_0,
     output reg[1:0] clear_sensor_err_stb_1,
 
+
     //================== This is an AXI4-Lite slave interface ==================
         
     // "Specify write address"              -- Master --    -- Slave --
@@ -117,6 +118,7 @@ localparam REG_TS0_ERROR   = 4;
     @rtype    W1C
 */
 localparam REG_TS1_ERROR   = 5;
+
 //==========================================================================
 
 
