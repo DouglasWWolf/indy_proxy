@@ -26,8 +26,8 @@
      When this module is completely idle (i.e., all data has been clocked out 
      the HSI bus and has been written to SMEM), the 'done' signal is asserted.
 
-     If the 'smem_wen' line is asserted at any point, the HSI bus pauses
-     until 'smem_wen' is de-asserted.  
+     If the 'smem_wen' line is zero at any point, the HSI bus pauses until 
+     'smem_wen' is re-asserted.  
 
 
     To understand this module, it's useful to know that an ABM (Activation Bitmap)
@@ -85,6 +85,8 @@ module smem_writer_hsi # (parameter HSI_IDLE_COUNT = 7)
 
 );
 
+wire s1_done, s2_done;
+assign done = s1_done & s2_done;
 
 //--------------------------------------------------------
 // These connect smem_writer_s1 to the FIFO
@@ -126,7 +128,7 @@ smem_writer_hsi_s1 i_smem_writer_hsi_s1
     .i_chunk_index      (i_chunk_index),
     .i_start            (i_start),
     .smem_write_stb     (smem_write_stb),
-    .done               (done),
+    .done               (s1_done),
     .ready              (ready),
     .axis_out_tdata     (s_axis_tdata),
     .axis_out_tlast     (s_axis_tlast),
@@ -145,7 +147,9 @@ smem_writer_hsi_s1 i_smem_writer_hsi_s1
 smem_writer_hsi_s2 # (.HSI_IDLE_COUNT(HSI_IDLE_COUNT)) i_smem_writer_hsi_s2 
 (
     .clk            (clk),
+    .resetn         (resetn),
     .fifo_empty     (fifo_empty),
+    .done           (s2_done),
     .smem_wen       (smem_wen),
     .axis_in_tdata  (m_axis_tdata),
     .axis_in_tlast  (m_axis_tlast),
@@ -173,7 +177,6 @@ xpm_fifo_axis #
    .FIFO_MEMORY_TYPE("auto"),
    .PACKET_FIFO     ("false"),
    .USE_ADV_FEATURES("0000"),
-   .CDC_SYNC_STAGES (3),
    .CLOCKING_MODE   ("common_clock")
 )
 hsi_fifo
@@ -198,10 +201,10 @@ hsi_fifo
    .m_axis_tready(m_axis_tready),
 
     // Unused input stream signals
-   .s_axis_tdest(),
-   .s_axis_tid  (),
-   .s_axis_tstrb(),
-   .s_axis_tkeep(),
+   .s_axis_tdest(0),
+   .s_axis_tid  (0),
+   .s_axis_tstrb(0),
+   .s_axis_tkeep(0),
 
     // Unused output stream signals
    .m_axis_tdest(),
@@ -218,8 +221,8 @@ hsi_fifo
    .rd_data_count_axis(),
    .sbiterr_axis(),
    .wr_data_count_axis(),
-   .injectdbiterr_axis(),
-   .injectsbiterr_axis()
+   .injectdbiterr_axis(0),
+   .injectsbiterr_axis(0)
 );
 //====================================================================================
 

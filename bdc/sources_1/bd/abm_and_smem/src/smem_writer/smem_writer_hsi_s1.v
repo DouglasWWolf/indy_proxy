@@ -26,8 +26,8 @@
      When this module is completely idle (i.e., all data has been clocked out 
      the HSI bus and has been written to SMEM), the 'done' signal is asserted.
 
-     If the 'async_enable' line is asserted at any point, the HSI bus pauses
-     until 'async_enable' is de-asserted.  
+     If the 'smem_wen' line is zero at any point, the HSI bus pauses until
+     'smem_wen' is re-asserted.  
 
 
     To understand this module, it's useful to know that an ABM (Activation Bitmap)
@@ -140,7 +140,9 @@ endfunction
 
 
 //=============================================================================
-// Register the input fields to make timing closure simpler
+// Register the input fields to make timing closure simpler.   After start
+// goes high, we expect the upstream driver to hold the input ports steady
+// until ready is asserted
 //=============================================================================
 always @(posedge clk) begin
     if (resetn == 0) begin
@@ -239,7 +241,7 @@ end
 //=============================================================================
 
 // We're ready to accept another chunk of data when the state machine is idle
-assign ready = (fsm_state == FSM_IDLE) & (start == 0) & (i_start == 0);
+assign ready = (resetn == 1) & (fsm_state == FSM_IDLE) & (start == 0) & (i_start == 0);
 
 // All chunks have been written to SMEM when this is asserted
 assign done = (ready & fifo_empty);

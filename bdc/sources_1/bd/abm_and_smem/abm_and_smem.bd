@@ -6934,10 +6934,10 @@
             "ports": [
               "clk",
               "cache/clk",
-              "smem_writer_hsi/clk",
               "smem_extra_flops/clk",
               "smem_writer_spi/clk",
-              "fetch_abm/clk"
+              "fetch_abm/clk",
+              "smem_writer_hsi/clk"
             ]
           },
           "fetch_abm_busy": {
@@ -6949,15 +6949,15 @@
           "fetch_abm_smem_chunk_index": {
             "ports": [
               "fetch_abm/smem_chunk_index",
-              "smem_writer_hsi/i_chunk_index",
-              "smem_writer_spi/i_chunk_index"
+              "smem_writer_spi/i_chunk_index",
+              "smem_writer_hsi/i_chunk_index"
             ]
           },
           "fetch_abm_smem_data": {
             "ports": [
               "fetch_abm/smem_data",
-              "smem_writer_hsi/i_smem_data",
-              "smem_writer_spi/i_smem_data"
+              "smem_writer_spi/i_smem_data",
+              "smem_writer_hsi/i_smem_data"
             ]
           },
           "fetch_abm_smem_mismatch": {
@@ -7012,10 +7012,10 @@
             "ports": [
               "resetn",
               "cache/resetn",
-              "smem_writer_hsi/resetn",
               "smem_extra_flops/resetn",
               "smem_writer_spi/resetn",
-              "fetch_abm/resetn"
+              "fetch_abm/resetn",
+              "smem_writer_hsi/resetn"
             ]
           },
           "select_hsi_1": {
@@ -7039,8 +7039,8 @@
           "smem_wen_1": {
             "ports": [
               "smem_wen",
-              "smem_writer_hsi/smem_wen",
-              "smem_writer_spi/smem_wen"
+              "smem_writer_spi/smem_wen",
+              "smem_writer_hsi/smem_wen"
             ]
           },
           "smem_writer_hsi_0_smem_write_stb": {

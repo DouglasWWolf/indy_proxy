@@ -26,8 +26,8 @@
      When this module is completely idle (i.e., all data has been clocked out 
      the HSI bus and has been written to SMEM), the 'done' signal is asserted.
 
-     If the 'async_enable' line is asserted at any point, the HSI bus pauses
-     until 'async_enable' is de-asserted.  
+     If the 'smem_wen' line is zero at any point, the HSI bus pauses until 
+     'smem_wen' is re-asserted.  
 
 
     To understand this module, it's useful to know that an ABM (Activation Bitmap)
@@ -58,11 +58,12 @@
 */
 
 
-module smem_writer_hsi_s2 # (parameter HSI_IDLE_COUNT = 8, REGISTER_COUNT = 2)
+module smem_writer_hsi_s2 # (parameter HSI_IDLE_COUNT = 8)
 (
     (* X_INTERFACE_INFO      = "xilinx.com:signal:clock:1.0 clk CLK" *)
-    (* X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF axis_in" *)
+    (* X_INTERFACE_PARAMETER = "ASSOCIATED_RESET resetn, ASSOCIATED_BUSIF axis_in" *)
     input       clk,
+    input       resetn, 
 
     // This AXI stream arrives to us from a FIFO
     input[31:0] axis_in_tdata,
@@ -85,9 +86,11 @@ module smem_writer_hsi_s2 # (parameter HSI_IDLE_COUNT = 8, REGISTER_COUNT = 2)
     input            smem_wen,
 
     // This is asserted when no data is availble to read on the input stream
-    output           fifo_empty
+    output           fifo_empty,
+
+    // Asserted when the HSI bus is completely idle
+    output           done
 );
-genvar i;
 
 
 // The HSI bus current values and next values
@@ -103,10 +106,17 @@ reg       current_eop,   next_eop;
 reg hsi_pclk_falling_edge;
 //-----------------------------------------------------------------------------
 always @(posedge clk) begin
-    if (hsi_pclk) begin
+    if (resetn == 0) begin
+        hsi_pclk              <= 0;
+        hsi_pclk_falling_edge <= 0;
+    end
+    
+    else if (hsi_pclk) begin
         hsi_pclk              <= 0;
         hsi_pclk_falling_edge <= 1;
-    end else begin
+    end
+    
+    else begin
         hsi_pclk              <= 1;
         hsi_pclk_falling_edge <= 0;        
     end
@@ -135,7 +145,13 @@ reg       buf_cmd;
 reg[31:0] buf_data;
 //-----------------------------------------------------------------------------
 always @(posedge clk) begin
-    if (axis_in_tvalid & axis_in_tready) begin
+    if (resetn == 0) begin
+        buf_eop      <= 0;
+        buf_cmd      <= 0;
+        buf_data     <= 0;
+        buf_state[0] <= 0;
+    end
+    else if (axis_in_tvalid & axis_in_tready) begin
         buf_eop      <= axis_in_tlast;
         buf_cmd      <= axis_in_tuser;
         buf_data     <= axis_in_tdata;
@@ -155,14 +171,21 @@ assign fifo_empty = (axis_in_tready == 1 && axis_in_tvalid == 0);
 // This state machine is responsible for fetching buffered data and writing
 // it to the HSI bus on falling edges of "hsi_pclk"
 //=============================================================================
-localparam FSM_WAIT_FALLING_EDGE = 1;
-localparam FSM_WAIT_IDLE         = 2;
-reg[1:0] fsm_state = FSM_WAIT_FALLING_EDGE;
+localparam FSM_WAIT_FALLING_EDGE = 0;
+localparam FSM_WAIT_IDLE         = 1;
+reg      fsm_state;
 reg[3:0] idle_counter;
 
 always @(posedge clk) begin
-   
-    case (fsm_state) 
+   if (resetn == 0) begin
+       next_eop     <= 0;
+       next_cmd     <= 0;
+       next_data    <= 0;
+       next_valid   <= 0;
+       idle_counter <= 0;
+       buf_state[1] <= 0;
+       fsm_state    <= FSM_WAIT_FALLING_EDGE;
+   end else case (fsm_state) 
 
         // We change outgoing data on the falling edges of hsi_pclk
         FSM_WAIT_FALLING_EDGE:
@@ -196,6 +219,8 @@ always @(posedge clk) begin
 
     endcase
 end
+
+assign done = fifo_empty & buf_empty & (next_eop == 0) && (fsm_state == 0);
 //=============================================================================
 
 
@@ -203,7 +228,13 @@ end
 // On the falling edge of hsi_pclk, latch the new outgoing bus signals
 //=============================================================================
 always @(posedge clk) begin
-    if (hsi_pclk_falling_edge) begin
+    if (resetn == 0) begin
+        current_cmd   <= 0;
+        current_data  <= 0;
+        current_eop   <= 0;
+        current_valid <= 0;
+    end
+    else if (hsi_pclk_falling_edge) begin
         current_cmd   <= next_cmd;
         current_data  <= next_data;
         current_eop   <= next_eop;

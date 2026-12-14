@@ -1863,6 +1863,12 @@
                 "left": "7",
                 "right": "0"
               },
+              "ARSIZE": {
+                "physical_name": "S_AXI_RAM0_ETH_arsize",
+                "direction": "I",
+                "left": "2",
+                "right": "0"
+              },
               "ARBURST": {
                 "physical_name": "S_AXI_RAM0_ETH_arburst",
                 "direction": "I",
@@ -2487,6 +2493,12 @@
                 "left": "7",
                 "right": "0"
               },
+              "ARSIZE": {
+                "physical_name": "S_AXI_RAM1_ETH_arsize",
+                "direction": "I",
+                "left": "2",
+                "right": "0"
+              },
               "ARBURST": {
                 "physical_name": "S_AXI_RAM1_ETH_arburst",
                 "direction": "I",
@@ -2946,7 +2958,7 @@
                 "value_src": "strong"
               },
               "NUM_READ_OUTSTANDING": {
-                "value": "8",
+                "value": "1",
                 "value_src": "strong"
               },
               "NUM_READ_THREADS": {
@@ -2954,7 +2966,7 @@
                 "value_src": "strong"
               },
               "NUM_WRITE_OUTSTANDING": {
-                "value": "32",
+                "value": "1",
                 "value_src": "strong"
               },
               "NUM_WRITE_THREADS": {
@@ -3173,7 +3185,7 @@
                 "value_src": "strong"
               },
               "NUM_READ_OUTSTANDING": {
-                "value": "8",
+                "value": "1",
                 "value_src": "strong"
               },
               "NUM_READ_THREADS": {
@@ -3181,7 +3193,7 @@
                 "value_src": "strong"
               },
               "NUM_WRITE_OUTSTANDING": {
-                "value": "32",
+                "value": "1",
                 "value_src": "strong"
               },
               "NUM_WRITE_THREADS": {
@@ -3365,7 +3377,7 @@
         "variant_info": {
           "abm_and_smem.bd": {
             "scoped_diagram": "abm_and_smem_inst_0.bd",
-            "design_checksum": "0x12FCF26F5BC69330",
+            "design_checksum": "0x72E42CCC5BC69330",
             "ref_name": "abm_and_smem",
             "ref_subinst_path": "top_level_abm_and_smem_0",
             "ref_type": "Block Design",
