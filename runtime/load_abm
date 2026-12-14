@@ -24,6 +24,14 @@ if [ "$file" == "zero" ]; then
     dd if=/dev/zero of=$file bs=$((1024 * 1024)) count=1 2>/dev/null
 fi
 
+
+# If the filename is "one" create a file full of binary 0xFF 
+if [ "$file" == "one" ]; then
+    file=/tmp/random.tmp
+    dd if=/dev/zero of=/tmp/zero.tmp bs=$((1024 * 1024)) count=1 2>/dev/null
+    tr '\0' '\377' </tmp/zero.tmp >$file
+fi
+
 # Store the ABM into the reserved contiguous area of RA
 physram $contig -load $file
 
@@ -46,5 +54,12 @@ echo "SMEM words updated: $(get REG_SMEM_WORDS_UPD)"
 echo Dumping SMEM
 ./dump_smem -file /tmp/smem.bin
 
-diff /tmp/smem.bin $file 2>/dev/null
-test $? -eq 0 && echo "Contents match" || echo "Mismatch!!"
+diff /tmp/smem.bin $file >/dev/null 2>/dev/null
+if [ $? -eq 0 ]; then
+    echo "Contents match"
+    exit 0
+fi
+
+echo "Mismatch!!"
+exit 1
+

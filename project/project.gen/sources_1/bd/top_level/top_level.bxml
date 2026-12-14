@@ -3,9 +3,9 @@
   <CompositeFile CompositeFileTopName="top_level" CanBeSetAsTop="false" CanDisplayChildGraph="true">
     <Description>Composite Fileset</Description>
     <Generation Name="SYNTHESIS" State="STALE" Timestamp="1797137695"/>
-    <Generation Name="SIMULATION" State="RESET" Timestamp="1797137667"/>
+    <Generation Name="SIMULATION" State="STALE" Timestamp="1797151242"/>
     <Generation Name="IMPLEMENTATION" State="STALE" Timestamp="1797137695"/>
-    <Generation Name="HW_HANDOFF" State="RESET" Timestamp="1797137667"/>
+    <Generation Name="HW_HANDOFF" State="STALE" Timestamp="1797151242"/>
     <FileCollection Name="SOURCES" Type="SOURCES"/>
     <BlockContainerCollection>
       <BlockContainer InstPath="/abm_and_smem" IsPR="false" State="Validated">
@@ -38,6 +38,26 @@
       </BlockContainer>
     </BlockContainerCollection>
     <ReferenceCollection>
+      <ModuleReference TargetName="userwave" Type="Block Design" SubInstancePath="top_level_userwave_0">
+        <TopFile Name="../../../../../bdc/sources_1/bd/userwave/userwave.bd"/>
+        <FileCollection>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_delay.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_fetcher.v"/>
+          <File Name="../../../../src/common/axi4_lite_slave.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_ctl.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_decode_uwc.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_dual_ltc2656.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_encode_uwc.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_engine.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_extra_flops.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_pulse.v"/>
+          <File Name="../../../../src/common/axis_slice.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_md_cdc.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_liqi_capture.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_ltc2365.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/userwave.bd"/>
+        </FileCollection>
+      </ModuleReference>
       <ModuleReference TargetName="indy_lvds" Type="Block Design" SubInstancePath="top_level_indy_lvds_0">
         <TopFile Name="../../../../../bdc/sources_1/bd/indy_lvds/indy_lvds.bd"/>
         <FileCollection>
@@ -107,26 +127,6 @@
           <File Name="../../../../../bdc/sources_1/bd/mindy_core/src/rdmx_xmit_fe.v"/>
           <File Name="../../../../../bdc/sources_1/bd/mindy_core/src/rdmx_xmit.v"/>
           <File Name="../../../../../bdc/sources_1/bd/mindy_core/mindy_core.bd"/>
-        </FileCollection>
-      </ModuleReference>
-      <ModuleReference TargetName="userwave" Type="Block Design" SubInstancePath="top_level_userwave_0">
-        <TopFile Name="../../../../../bdc/sources_1/bd/userwave/userwave.bd"/>
-        <FileCollection>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_delay.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_fetcher.v"/>
-          <File Name="../../../../src/common/axi4_lite_slave.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_ctl.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_decode_uwc.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_dual_ltc2656.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_encode_uwc.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_engine.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_extra_flops.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_pulse.v"/>
-          <File Name="../../../../src/common/axis_slice.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_md_cdc.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_liqi_capture.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_ltc2365.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/userwave.bd"/>
         </FileCollection>
       </ModuleReference>
     </ReferenceCollection>
