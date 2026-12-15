@@ -1,4 +1,4 @@
-hd /tmp/abm.tmp  >/tmp/abm.hd
-hd /tmp/smem.bin >/tmp/smem.hd
-diff /tmp/abm.hd /tmp/smem.hd
+hd -v /tmp/abm.tmp  >/tmp/abm.hd
+hd -v /tmp/smem.bin >/tmp/smem.hd
+diff  /tmp/abm.hd    /tmp/smem.hd
 

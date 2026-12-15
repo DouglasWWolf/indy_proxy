@@ -1,0 +1,2 @@
+# Ensure that both clocks emerging from "clock_splitter" have the same CLOCK_ROOT so they stay in sync
+set_property CLOCK_DELAY_GROUP chipif_clk_grp [get_nets -of_objects [get_pins -hier -filter {NAME =~ *clock_splitter/*u_bufgce_div*/O}]]

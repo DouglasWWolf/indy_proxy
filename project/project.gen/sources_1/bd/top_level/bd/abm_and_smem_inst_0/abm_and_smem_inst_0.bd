@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x88912D4EE11F42EC",
+      "boundary_crc": "0x88912D4E9F7636AA",
       "design_src": "/home/wolf/fpga/indy_proxy/bdc/sources_1/bd/abm_and_smem/abm_and_smem.bd",
       "device": "xcku15p-ffve1517-3-e",
       "name": "abm_and_smem_inst_0",
@@ -32,7 +32,8 @@
         },
         "smem_writer_spi": "",
         "smem_writer_hsi": "",
-        "smem_extra_flops": ""
+        "smem_extra_flops": "",
+        "hsi_to_iob": ""
       },
       "chipif_cdc": {
         "chip_if_cdc": "",
@@ -42,7 +43,8 @@
           "clock_mgr": "",
           "clock_mgr_ctl": "",
           "chipif_resetn": "",
-          "chipif_clock": ""
+          "chipif_clock": "",
+          "clock_splitter": ""
         }
       }
     },
@@ -1798,7 +1800,7 @@
             "value_src": "strong"
           },
           "ASSOCIATED_RESET": {
-            "value": "resetn:sys_resetn",
+            "value": "sys_resetn",
             "value_src": "strong"
           },
           "CLK_DOMAIN": {
@@ -1987,10 +1989,6 @@
                 "value": "1",
                 "value_src": "auto"
               },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
-              },
               "CLK_DOMAIN": {
                 "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
                 "value_src": "default_prop"
@@ -2126,10 +2124,6 @@
               },
               "FREQ_HZ": {
                 "value": "160000000"
-              },
-              "PHASE": {
-                "value": "0.0",
-                "value_src": "ip_prop"
               },
               "CLK_DOMAIN": {
                 "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
@@ -6284,14 +6278,6 @@
                     "value": "resetn",
                     "value_src": "constant"
                   },
-                  "FREQ_HZ": {
-                    "value": "160000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
-                  },
                   "CLK_DOMAIN": {
                     "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
                     "value_src": "default_prop"
@@ -6367,14 +6353,6 @@
                   "ASSOCIATED_RESET": {
                     "value": "resetn",
                     "value_src": "constant"
-                  },
-                  "FREQ_HZ": {
-                    "value": "160000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
                   },
                   "CLK_DOMAIN": {
                     "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
@@ -6816,6 +6794,9 @@
           },
           "chip_hsi_valid": {
             "direction": "O"
+          },
+          "clk_div2": {
+            "direction": "I"
           }
         },
         "components": {
@@ -6935,10 +6916,6 @@
                   "MAX_BURST_LENGTH": {
                     "value": "256",
                     "value_src": "auto"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
                   },
                   "CLK_DOMAIN": {
                     "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
@@ -7248,10 +7225,6 @@
                     "value": "256",
                     "value_src": "auto"
                   },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
-                  },
                   "CLK_DOMAIN": {
                     "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
                     "value_src": "default_prop"
@@ -7476,10 +7449,6 @@
                   },
                   "FREQ_HZ": {
                     "value": "160000000"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
                   },
                   "CLK_DOMAIN": {
                     "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
@@ -7810,10 +7779,6 @@
                   "FREQ_HZ": {
                     "value": "160000000"
                   },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
-                  },
                   "CLK_DOMAIN": {
                     "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
                     "value_src": "default_prop"
@@ -7900,14 +7865,6 @@
                     "value": "resetn",
                     "value_src": "constant"
                   },
-                  "FREQ_HZ": {
-                    "value": "160000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
-                  },
                   "CLK_DOMAIN": {
                     "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
                     "value_src": "default_prop"
@@ -7987,18 +7944,6 @@
                   "ASSOCIATED_RESET": {
                     "value": "resetn",
                     "value_src": "constant"
-                  },
-                  "FREQ_HZ": {
-                    "value": "160000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
-                  },
-                  "CLK_DOMAIN": {
-                    "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
-                    "value_src": "default_prop"
                   }
                 }
               },
@@ -8014,6 +7959,65 @@
               },
               "hsi_pclk": {
                 "direction": "I"
+              },
+              "hsi_valid": {
+                "direction": "I"
+              },
+              "hsi_cmd": {
+                "direction": "I"
+              },
+              "hsi_data": {
+                "direction": "I",
+                "left": "31",
+                "right": "0"
+              },
+              "pin_hsi_pclk": {
+                "direction": "O"
+              },
+              "pin_hsi_valid": {
+                "direction": "O"
+              },
+              "pin_hsi_cmd": {
+                "direction": "O"
+              },
+              "pin_hsi_data": {
+                "direction": "O",
+                "left": "31",
+                "right": "0"
+              }
+            }
+          },
+          "hsi_to_iob": {
+            "vlnv": "xilinx.com:module_ref:hsi_reclock:1.0",
+            "ip_revision": "1",
+            "xci_name": "abm_and_smem_inst_0_hsi_to_iob_0",
+            "xci_path": "ip/abm_and_smem_inst_0_hsi_to_iob_0/abm_and_smem_inst_0_hsi_to_iob_0.xci",
+            "inst_hier_path": "smem_writer/hsi_to_iob",
+            "reference_info": {
+              "ref_type": "hdl",
+              "ref_name": "hsi_reclock",
+              "boundary_crc": "0x0"
+            },
+            "ports": {
+              "clk": {
+                "type": "clk",
+                "direction": "I",
+                "parameters": {
+                  "ASSOCIATED_RESET": {
+                    "value": "resetn",
+                    "value_src": "constant"
+                  }
+                }
+              },
+              "resetn": {
+                "type": "rst",
+                "direction": "I",
+                "parameters": {
+                  "POLARITY": {
+                    "value": "ACTIVE_LOW",
+                    "value_src": "constant"
+                  }
+                }
               },
               "hsi_valid": {
                 "direction": "I"
@@ -8062,10 +8066,16 @@
             "ports": [
               "clk",
               "cache/clk",
-              "smem_extra_flops/clk",
               "smem_writer_spi/clk",
               "fetch_abm/clk",
-              "smem_writer_hsi/clk"
+              "smem_writer_hsi/clk",
+              "smem_extra_flops/clk"
+            ]
+          },
+          "clk_div2_1": {
+            "ports": [
+              "clk_div2",
+              "hsi_to_iob/clk"
             ]
           },
           "fetch_abm_busy": {
@@ -8136,14 +8146,39 @@
               "fetch_abm/smem_hsi_ready"
             ]
           },
+          "hsi_reclock_0_pin_hsi_cmd": {
+            "ports": [
+              "hsi_to_iob/pin_hsi_cmd",
+              "chip_hsi_cmd"
+            ]
+          },
+          "hsi_reclock_0_pin_hsi_data": {
+            "ports": [
+              "hsi_to_iob/pin_hsi_data",
+              "chip_hsi_data"
+            ]
+          },
+          "hsi_reclock_0_pin_hsi_pclk": {
+            "ports": [
+              "hsi_to_iob/pin_hsi_pclk",
+              "chip_hsi_pclk"
+            ]
+          },
+          "hsi_reclock_0_pin_hsi_valid": {
+            "ports": [
+              "hsi_to_iob/pin_hsi_valid",
+              "chip_hsi_valid"
+            ]
+          },
           "resetn_1": {
             "ports": [
               "resetn",
               "cache/resetn",
-              "smem_extra_flops/resetn",
               "smem_writer_spi/resetn",
               "fetch_abm/resetn",
-              "smem_writer_hsi/resetn"
+              "smem_writer_hsi/resetn",
+              "smem_extra_flops/resetn",
+              "hsi_to_iob/resetn"
             ]
           },
           "select_hsi_1": {
@@ -8152,16 +8187,22 @@
               "fetch_abm/select_hsi"
             ]
           },
+          "smem_extra_flops_pin_hsi_cmd": {
+            "ports": [
+              "smem_extra_flops/pin_hsi_cmd",
+              "hsi_to_iob/hsi_cmd"
+            ]
+          },
           "smem_extra_flops_pin_hsi_data": {
             "ports": [
               "smem_extra_flops/pin_hsi_data",
-              "chip_hsi_data"
+              "hsi_to_iob/hsi_data"
             ]
           },
-          "smem_extra_flops_pin_hsi_pclk": {
+          "smem_extra_flops_pin_hsi_valid": {
             "ports": [
-              "smem_extra_flops/pin_hsi_pclk",
-              "chip_hsi_pclk"
+              "smem_extra_flops/pin_hsi_valid",
+              "hsi_to_iob/hsi_valid"
             ]
           },
           "smem_wen_1": {
@@ -8177,34 +8218,22 @@
               "fetch_abm/hsi_smem_write_stb"
             ]
           },
-          "smem_writer_hsi_chip_hsi_cmd": {
-            "ports": [
-              "smem_extra_flops/pin_hsi_cmd",
-              "chip_hsi_cmd"
-            ]
-          },
           "smem_writer_hsi_chip_hsi_data": {
             "ports": [
               "smem_writer_hsi/hsi_data",
               "smem_extra_flops/hsi_data"
             ]
           },
-          "smem_writer_hsi_chip_hsi_pclk": {
-            "ports": [
-              "smem_writer_hsi/hsi_pclk",
-              "smem_extra_flops/hsi_pclk"
-            ]
-          },
-          "smem_writer_hsi_chip_hsi_valid": {
-            "ports": [
-              "smem_extra_flops/pin_hsi_valid",
-              "chip_hsi_valid"
-            ]
-          },
           "smem_writer_hsi_hsi_cmd": {
             "ports": [
               "smem_writer_hsi/hsi_cmd",
               "smem_extra_flops/hsi_cmd"
+            ]
+          },
+          "smem_writer_hsi_hsi_pclk": {
+            "ports": [
+              "smem_writer_hsi/hsi_pclk",
+              "smem_extra_flops/hsi_pclk"
             ]
           },
           "smem_writer_hsi_hsi_valid": {
@@ -8906,6 +8935,9 @@
           },
           "chipif_resetn": {
             "direction": "O"
+          },
+          "chipif_clk_div2": {
+            "direction": "O"
           }
         },
         "components": {
@@ -8939,14 +8971,6 @@
                 "type": "clk",
                 "direction": "I",
                 "parameters": {
-                  "FREQ_HZ": {
-                    "value": "160000000",
-                    "value_src": "ip_prop"
-                  },
-                  "PHASE": {
-                    "value": "0.0",
-                    "value_src": "ip_prop"
-                  },
                   "CLK_DOMAIN": {
                     "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
                     "value_src": "default_prop"
@@ -9137,6 +9161,9 @@
               },
               "chipif_clk": {
                 "type": "clk",
+                "direction": "O"
+              },
+              "chipif_clk_div2": {
                 "direction": "O"
               }
             },
@@ -9418,14 +9445,6 @@
                     "type": "clk",
                     "direction": "I",
                     "parameters": {
-                      "FREQ_HZ": {
-                        "value": "160000000",
-                        "value_src": "ip_prop"
-                      },
-                      "PHASE": {
-                        "value": "0.0",
-                        "value_src": "ip_prop"
-                      },
                       "CLK_DOMAIN": {
                         "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
                         "value_src": "default_prop"
@@ -9767,6 +9786,9 @@
                 "xci_path": "ip/abm_and_smem_inst_0_chipif_clock_0/abm_and_smem_inst_0_chipif_clock_0.xci",
                 "inst_hier_path": "chipif_cdc/clock_manager/chipif_clock",
                 "parameters": {
+                  "CLKOUT1_DRIVES": {
+                    "value": "No_buffer"
+                  },
                   "CLKOUT1_JITTER": {
                     "value": "124.025"
                   },
@@ -9778,6 +9800,9 @@
                   },
                   "CLK_OUT1_PORT": {
                     "value": "chipif_clk"
+                  },
+                  "FEEDBACK_SOURCE": {
+                    "value": "FDBK_ONCHIP"
                   },
                   "MMCM_CLKFBOUT_MULT_F": {
                     "value": "24.000"
@@ -9822,6 +9847,29 @@
                     }
                   }
                 }
+              },
+              "clock_splitter": {
+                "vlnv": "xilinx.com:module_ref:clock_splitter:1.0",
+                "ip_revision": "1",
+                "xci_name": "abm_and_smem_inst_0_clock_splitter_0",
+                "xci_path": "ip/abm_and_smem_inst_0_clock_splitter_0/abm_and_smem_inst_0_clock_splitter_0.xci",
+                "inst_hier_path": "chipif_cdc/clock_manager/clock_splitter",
+                "reference_info": {
+                  "ref_type": "hdl",
+                  "ref_name": "clock_splitter",
+                  "boundary_crc": "0x0"
+                },
+                "ports": {
+                  "clk_in": {
+                    "direction": "I"
+                  },
+                  "clk_out_div1": {
+                    "direction": "O"
+                  },
+                  "clk_out_div2": {
+                    "direction": "O"
+                  }
+                }
               }
             },
             "interface_nets": {
@@ -9845,9 +9893,15 @@
                   "chipif_resetn"
                 ]
               },
-              "chipif_clock_chipif_clk1": {
+              "chipif_clock_chipif_clk": {
                 "ports": [
                   "chipif_clock/chipif_clk",
+                  "clock_splitter/clk_in"
+                ]
+              },
+              "chipif_clock_chipif_clk1": {
+                "ports": [
+                  "clock_splitter/clk_out_div1",
                   "chipif_resetn/dest_clk",
                   "clock_mgr/test_clk",
                   "chipif_clk"
@@ -9896,6 +9950,12 @@
                 "ports": [
                   "clock_mgr_ctl/div_out",
                   "clock_mgr/div_in"
+                ]
+              },
+              "clock_splitter_0_clk_out_div2": {
+                "ports": [
+                  "clock_splitter/clk_out_div2",
+                  "chipif_clk_div2"
                 ]
               },
               "resetn_1": {
@@ -10004,6 +10064,12 @@
               "axi_clock_converter_0/m_axi_aclk",
               "chipif_clk",
               "chip_if_cdc/chipif_clk"
+            ]
+          },
+          "clock_manager_chipif_clk_div2": {
+            "ports": [
+              "clock_manager/chipif_clk_div2",
+              "chipif_clk_div2"
             ]
           },
           "clock_manager_chipif_resetn1": {
@@ -10242,6 +10308,12 @@
           "smem_writer/clk",
           "chip_spi_mux/clk",
           "abm_and_smem_ctl/clk"
+        ]
+      },
+      "clk_div2_1": {
+        "ports": [
+          "chipif_cdc/chipif_clk_div2",
+          "smem_writer/clk_div2"
         ]
       },
       "clock_manager_chipif_resetn": {

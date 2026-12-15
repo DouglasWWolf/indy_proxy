@@ -15,6 +15,9 @@ set_property -dict {PACKAGE_PIN A13   IOSTANDARD LVCMOS18  SLEW SLOW}  [get_port
 #
 #  High Speed bus for updating sensor chip SMEM
 #
+set_property -dict {PACKAGE_PIN F3   IOSTANDARD LVCMOS18  SLEW SLOW          }  [get_ports CHIP_HSI_CLK     ];  # IO Bank 90
+set_property -dict {PACKAGE_PIN A6   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_CMD     ];  # IO Bank 90
+set_property -dict {PACKAGE_PIN B5   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_VALID   ];  # IO Bank 90
 set_property -dict {PACKAGE_PIN C10  IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_DATA[ 0]];  # IO Bank 91     Board signal name: HS0s
 set_property -dict {PACKAGE_PIN F9   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_DATA[ 1]];  # IO Bank 91     Board signal name: HS1
 set_property -dict {PACKAGE_PIN F8   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_DATA[ 2]];  # IO Bank 91     Board signal name: HS2
@@ -47,9 +50,6 @@ set_property -dict {PACKAGE_PIN C2   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  
 set_property -dict {PACKAGE_PIN C3   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_DATA[29]];  # IO Bank 90     Board signal name: HS29
 set_property -dict {PACKAGE_PIN B4   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_DATA[30]];  # IO Bank 90     Board signal name: HS30
 set_property -dict {PACKAGE_PIN A3   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_DATA[31]];  # IO Bank 90     Board signal name: HS31
-set_property -dict {PACKAGE_PIN F3   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_CLK     ];  # IO Bank 90
-set_property -dict {PACKAGE_PIN A6   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_CMD     ];  # IO Bank 90
-set_property -dict {PACKAGE_PIN B5   IOSTANDARD LVCMOS18  SLEW SLOW  IOB TRUE}  [get_ports CHIP_HSI_VALID   ];  # IO Bank 90
 
 
 
