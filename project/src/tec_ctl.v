@@ -90,7 +90,7 @@ localparam REG_TS1_INT_C   = 1;
 
 /*
     @register Temp sensor 0: external temperature
-    @rdesc    In 100ths of a degree C
+    @rdesc    In Q8.2 format
     @rtype    RO    
 */
 localparam REG_TS0_EXT_C   = 2;
@@ -98,7 +98,7 @@ localparam REG_TS0_EXT_C   = 2;
 
 /*
     @register Temp sensor 1: external temperature
-    @rdesc    In 100ths of a degree C
+    @rdesc    In Q8.2 format
     @rtype    RO
 */
 localparam REG_TS1_EXT_C   = 3;
@@ -162,8 +162,8 @@ localparam BROKEN = 0;
 //==========================================================================
 reg[31:0] external_c[0:1], internal_c[0:1];
 always @(posedge clk) begin
-    external_c[0] <= (external_temp_0 * 25) - 6400;
-    external_c[1] <= (external_temp_1 * 25) - 6400;
+    external_c[0] <= (external_temp_0) - (64 << 2); // Q8.2 format
+    external_c[1] <= (external_temp_1) - (64 << 2); // Q8.2 formats
     internal_c[0] <= (internal_temp_0) - 64;
     internal_c[1] <= (internal_temp_1) - 64;
 end

@@ -2,34 +2,34 @@
 <Root MajorVersion="0" MinorVersion="43">
   <CompositeFile CompositeFileTopName="top_level" CanBeSetAsTop="false" CanDisplayChildGraph="true">
     <Description>Composite Fileset</Description>
-    <Generation Name="SYNTHESIS" State="STALE" Timestamp="1797137695"/>
-    <Generation Name="SIMULATION" State="STALE" Timestamp="1797151242"/>
-    <Generation Name="IMPLEMENTATION" State="STALE" Timestamp="1797137695"/>
-    <Generation Name="HW_HANDOFF" State="STALE" Timestamp="1797151242"/>
+    <Generation Name="SYNTHESIS" State="RESET" Timestamp="1797368508"/>
+    <Generation Name="SIMULATION" State="RESET" Timestamp="1797368508"/>
+    <Generation Name="IMPLEMENTATION" State="RESET" Timestamp="1797368508"/>
+    <Generation Name="HW_HANDOFF" State="RESET" Timestamp="1797368508"/>
     <FileCollection Name="SOURCES" Type="SOURCES"/>
     <BlockContainerCollection>
-      <BlockContainer InstPath="/mindy_core" IsPR="false" State="Stale">
+      <BlockContainer InstPath="/mindy_core" IsPR="false" State="Validated">
         <ActiveVariantSynth FileName="bd/mindy_core_inst_0/mindy_core_inst_0.bd"/>
         <ActiveVariantSim FileName="bd/mindy_core_inst_0/mindy_core_inst_0.bd"/>
         <VariantsCollection>
           <BDFile BDFilePath="bd/mindy_core_inst_0/mindy_core_inst_0.bd" BDFileset="mindy_core_inst_0" BDSourceFile="../../../../../bdc/sources_1/bd/mindy_core/mindy_core.bd" BDSourceFileset="sources_1" BDVariantType="ALL"/>
         </VariantsCollection>
       </BlockContainer>
-      <BlockContainer InstPath="/indy_lvds" IsPR="false" State="Stale">
+      <BlockContainer InstPath="/indy_lvds" IsPR="false" State="Validated">
         <ActiveVariantSynth FileName="bd/indy_lvds_inst_0/indy_lvds_inst_0.bd"/>
         <ActiveVariantSim FileName="bd/indy_lvds_inst_0/indy_lvds_inst_0.bd"/>
         <VariantsCollection>
           <BDFile BDFilePath="bd/indy_lvds_inst_0/indy_lvds_inst_0.bd" BDFileset="indy_lvds_inst_0" BDSourceFile="../../../../../bdc/sources_1/bd/indy_lvds/indy_lvds.bd" BDSourceFileset="sources_1" BDVariantType="ALL"/>
         </VariantsCollection>
       </BlockContainer>
-      <BlockContainer InstPath="/uw_engine" IsPR="false" State="Stale">
+      <BlockContainer InstPath="/uw_engine" IsPR="false" State="Validated">
         <ActiveVariantSynth FileName="bd/userwave_inst_0/userwave_inst_0.bd"/>
         <ActiveVariantSim FileName="bd/userwave_inst_0/userwave_inst_0.bd"/>
         <VariantsCollection>
           <BDFile BDFilePath="bd/userwave_inst_0/userwave_inst_0.bd" BDFileset="userwave_inst_0" BDSourceFile="../../../../../bdc/sources_1/bd/userwave/userwave.bd" BDSourceFileset="sources_1" BDVariantType="ALL"/>
         </VariantsCollection>
       </BlockContainer>
-      <BlockContainer InstPath="/abm_and_smem" IsPR="false" State="Stale">
+      <BlockContainer InstPath="/abm_and_smem" IsPR="false" State="Validated">
         <ActiveVariantSynth FileName="bd/abm_and_smem_inst_0/abm_and_smem_inst_0.bd"/>
         <ActiveVariantSim FileName="bd/abm_and_smem_inst_0/abm_and_smem_inst_0.bd"/>
         <VariantsCollection>
@@ -71,6 +71,26 @@
           <File Name="../../../../../bdc/sources_1/bd/abm_and_smem/abm_and_smem.bd"/>
         </FileCollection>
       </ModuleReference>
+      <ModuleReference TargetName="userwave" Type="Block Design" SubInstancePath="top_level_userwave_0">
+        <TopFile Name="../../../../../bdc/sources_1/bd/userwave/userwave.bd"/>
+        <FileCollection>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_delay.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_fetcher.v"/>
+          <File Name="../../../../src/common/axi4_lite_slave.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_ctl.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_decode_uwc.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_dual_ltc2656.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_encode_uwc.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_engine.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_extra_flops.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_pulse.v"/>
+          <File Name="../../../../src/common/axis_slice.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_md_cdc.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_liqi_capture.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_ltc2365.v"/>
+          <File Name="../../../../../bdc/sources_1/bd/userwave/userwave.bd"/>
+        </FileCollection>
+      </ModuleReference>
       <ModuleReference TargetName="mindy_core" Type="Block Design" SubInstancePath="top_level_mindy_core_0">
         <TopFile Name="../../../../../bdc/sources_1/bd/mindy_core/mindy_core.bd"/>
         <FileCollection>
@@ -109,26 +129,6 @@
           <File Name="../../../../../bdc/sources_1/bd/indy_lvds/src/lvds_bank_reorder.v"/>
           <File Name="../../../../../bdc/sources_1/bd/indy_lvds/src/lvds_reorder.v"/>
           <File Name="../../../../../bdc/sources_1/bd/indy_lvds/indy_lvds.bd"/>
-        </FileCollection>
-      </ModuleReference>
-      <ModuleReference TargetName="userwave" Type="Block Design" SubInstancePath="top_level_userwave_0">
-        <TopFile Name="../../../../../bdc/sources_1/bd/userwave/userwave.bd"/>
-        <FileCollection>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_delay.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_fetcher.v"/>
-          <File Name="../../../../src/common/axi4_lite_slave.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_ctl.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_decode_uwc.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_dual_ltc2656.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_encode_uwc.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_engine.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_extra_flops.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_pulse.v"/>
-          <File Name="../../../../src/common/axis_slice.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_md_cdc.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_liqi_capture.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/src/uw_ltc2365.v"/>
-          <File Name="../../../../../bdc/sources_1/bd/userwave/userwave.bd"/>
         </FileCollection>
       </ModuleReference>
     </ReferenceCollection>

@@ -13,7 +13,7 @@
 */
 
 
-module i2c_master #(parameter AW=32, DW=32, AXI_BASE = 32'h4080_0000, FREQ_HZ = 250000000)
+module i2c_master #(parameter AW=32, DW=32, AXI_BASE = 32'h4080_0000, FREQ_HZ = 200000000)
 (
     input clk,
     input resetn,

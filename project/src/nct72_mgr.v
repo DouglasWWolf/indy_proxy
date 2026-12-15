@@ -22,7 +22,7 @@
 */
 
 
-module nct72_mgr  # (parameter FREQ_HZ = 250000000)
+module nct72_mgr  # (parameter FREQ_HZ = 200000000)
 (
     input clk, resetn,
 

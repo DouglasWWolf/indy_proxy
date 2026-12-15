@@ -109,7 +109,7 @@ always @(posedge clk) begin
     if (resetn == 0) begin
         ashi_write_state  <= 0;
         output_en         <= 0;
-        duty_cycle        <= 1250; 
+        duty_cycle        <= 1000; 
     end
     
     // Otherwise, we're not in reset...

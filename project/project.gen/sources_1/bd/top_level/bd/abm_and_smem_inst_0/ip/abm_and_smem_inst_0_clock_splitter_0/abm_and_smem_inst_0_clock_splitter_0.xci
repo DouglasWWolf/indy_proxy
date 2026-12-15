@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "abm_and_smem_inst_0_clock_splitter_0",
-    "cell_name": "abm_and_smem/chipif_cdc/clock_manager/clock_splitter",
+    "cell_name": "chipif_cdc/clock_manager/clock_splitter",
     "component_reference": "xilinx.com:module_ref:clock_splitter:1.0",
     "ip_revision": "1",
     "gen_directory": ".",

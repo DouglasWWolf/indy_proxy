@@ -15,8 +15,8 @@ show_temperature()
     if [ $err -ne 0 ]; then
         printf "broken\n"
     else 
-        local whole=$((external / 100))
-        local decimal=$((external % 100))
+        local whole=$((external >> 2))
+        local decimal=$(((external & 3) * 25))
         printf "%u.%02u\n" $whole $decimal
     fi
 

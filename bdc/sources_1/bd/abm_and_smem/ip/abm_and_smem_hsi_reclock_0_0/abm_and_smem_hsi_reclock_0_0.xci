@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "abm_and_smem_hsi_reclock_0_0",
-    "cell_name": "hsi_to_iob",
+    "cell_name": "smem_writer/hsi_to_iob",
     "component_reference": "xilinx.com:module_ref:hsi_reclock:1.0",
     "ip_revision": "1",
     "gen_directory": "../../../../../../project.gen/sources_1/bd/abm_and_smem/ip/abm_and_smem_hsi_reclock_0_0",
