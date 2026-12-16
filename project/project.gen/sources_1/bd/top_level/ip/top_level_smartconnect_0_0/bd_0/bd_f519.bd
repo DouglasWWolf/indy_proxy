@@ -3873,7 +3873,7 @@
                 "value": "8"
               },
               "NUM_SEG": {
-                "value": "16"
+                "value": "15"
               },
               "NUM_WRITE_OUTSTANDING": {
                 "value": "32"
@@ -4179,7 +4179,7 @@
                 "value": "1"
               },
               "SEG014_BASE_ADDR": {
-                "value": "0x0000000000001D00"
+                "value": "0x0000000000009000"
               },
               "SEG014_SECURE_READ": {
                 "value": "0"
@@ -4188,36 +4188,15 @@
                 "value": "0"
               },
               "SEG014_SEP_ROUTE": {
-                "value": "0b0000000000000000000000000000000000000000000000000000000010000010"
+                "value": "0b0000000000000000000000000000000000000000000000000000000000000100"
               },
               "SEG014_SIZE": {
-                "value": "8"
+                "value": "12"
               },
               "SEG014_SUPPORTS_READ": {
                 "value": "1"
               },
               "SEG014_SUPPORTS_WRITE": {
-                "value": "1"
-              },
-              "SEG015_BASE_ADDR": {
-                "value": "0x0000000000009000"
-              },
-              "SEG015_SECURE_READ": {
-                "value": "0"
-              },
-              "SEG015_SECURE_WRITE": {
-                "value": "0"
-              },
-              "SEG015_SEP_ROUTE": {
-                "value": "0b0000000000000000000000000000000000000000000000000000000000000100"
-              },
-              "SEG015_SIZE": {
-                "value": "12"
-              },
-              "SEG015_SUPPORTS_READ": {
-                "value": "1"
-              },
-              "SEG015_SUPPORTS_WRITE": {
                 "value": "1"
               },
               "SINGLE_ISSUING": {
@@ -4299,7 +4278,7 @@
                 "value": "READ_WRITE"
               },
               "SEP_ROUTE_WIDTH": {
-                "value": "8"
+                "value": "7"
               },
               "SINGLE_ISSUING": {
                 "value": "1"
@@ -4416,7 +4395,7 @@
                 "value": "1"
               },
               "NUM_SEG": {
-                "value": "16"
+                "value": "15"
               },
               "NUM_WRITE_OUTSTANDING": {
                 "value": "32"
@@ -4566,15 +4545,6 @@
                 "value": "32"
               },
               "SEP014_WDATA_WIDTH": {
-                "value": "32"
-              },
-              "SEP015_PROTOCOL": {
-                "value": "AXI4LITE"
-              },
-              "SEP015_RDATA_WIDTH": {
-                "value": "32"
-              },
-              "SEP015_WDATA_WIDTH": {
                 "value": "32"
               },
               "SINGLE_ISSUING": {

@@ -29,6 +29,9 @@ module tec # (parameter FREQ_HZ=200000000, PWM_FREQ = 100000)
     // Asynchronous overcurrent signal
     input async_oc,
 
+    // External fault (i.e., bad temperature sensor)
+    input ext_fault,
+
     // This is a latched overcurrent fault.  Clear it with oc_clear_stb
     output reg oc_latched,
 
@@ -46,7 +49,11 @@ module tec # (parameter FREQ_HZ=200000000, PWM_FREQ = 100000)
     input[11:0] duty_cycle,
 
     // The PWM output signals
-    output pwm_a, pwm_b 
+    output pwm_a, pwm_b,
+
+    // This is true when the differential PWM is outputting the 
+    // commanded duty cycle
+    output controlling
 );
 
 // This is "async_oc" synchronized to clk
@@ -132,13 +139,13 @@ end
 //=============================================================================
 // "tec_enable" asserts upon the rising edge of "power_en"
 //
-// It de-asserts immediately upon sending power_en is off, or an overcurrent
+// It de-asserts immediately upon sensing power_en is off, or an overcurrent
 // fault has occured.
 //=============================================================================
 always @(posedge clk) begin
     if (resetn == 0) begin
         tec_enable <= 0;
-    end else if (oc_latched || power_en == 0)
+    end else if (oc_latched || power_en == 0 || ext_fault)
         tec_enable <= 0;
     else if (power_en_edge)
         tec_enable <= 1;
@@ -169,12 +176,13 @@ i_sync_raw_oc
 //=============================================================================
 diff_pwm # (.FREQ_HZ(FREQ_HZ), .PWM_FREQ(PWM_FREQ)) i_tec
 (
-    .clk        (clk),
-    .resetn     (resetn),
-    .output_en  (tec_enable),
-    .duty_cycle (duty_cycle),
-    .pwm_a      (pwm_a),
-    .pwm_b      (pwm_b)
+    .clk            (clk),
+    .resetn         (resetn),
+    .output_en      (tec_enable),
+    .duty_cycle     (duty_cycle),
+    .pwm_a          (pwm_a),
+    .pwm_b          (pwm_b),
+    .controlling    (controlling)
 );
 //=============================================================================
 

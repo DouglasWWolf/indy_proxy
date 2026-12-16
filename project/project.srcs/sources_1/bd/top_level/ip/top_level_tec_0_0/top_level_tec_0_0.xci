@@ -46,13 +46,15 @@
         "resetn": [ { "direction": "in" } ],
         "power_en": [ { "direction": "in" } ],
         "async_oc": [ { "direction": "in" } ],
+        "ext_fault": [ { "direction": "in" } ],
         "oc_latched": [ { "direction": "out" } ],
         "oc_clear_stb": [ { "direction": "in" } ],
         "oc_fault": [ { "direction": "out" } ],
         "tec_enable": [ { "direction": "out" } ],
         "duty_cycle": [ { "direction": "in", "size_left": "11", "size_right": "0" } ],
         "pwm_a": [ { "direction": "out" } ],
-        "pwm_b": [ { "direction": "out" } ]
+        "pwm_b": [ { "direction": "out" } ],
+        "controlling": [ { "direction": "out" } ]
       },
       "interfaces": {
         "resetn": {

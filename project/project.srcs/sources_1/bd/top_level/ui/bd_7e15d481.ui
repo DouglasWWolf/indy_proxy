@@ -36,7 +36,7 @@ preplace netloc resetn_1 1 0 3 20 70 440 30 720
 preplace netloc axi_iic_0_IIC 1 3 1 NJ 90
 preplace netloc i2c_master_M_AXI 1 2 1 N 90
 levelinfo -pg 1 0 230 580 870 1020
-pagesize -pg 1 -db -bbox -sgen -190 0 1090 370
+pagesize -pg 1 -db -bbox -sgen -200 0 1090 370
 ",
    "No Loops_ScaleFactor":"1.0",
    "No Loops_TopLeft":"-300,-204",
@@ -74,4 +74,4 @@ levelinfo -pg 1 0 230 620 950 1100
 pagesize -pg 1 -db -bbox -sgen -200 0 1280 490
 "
 }
-
+0

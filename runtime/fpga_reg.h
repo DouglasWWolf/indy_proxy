@@ -1268,7 +1268,7 @@
 // Size:        32-bits
 // Type:        Read only
 // Description: Temp sensor 0: external temperature
-//              In 100ths of a degree C
+//              In Q8.2 format
 //
 #define TEC_TS0_EXT_C                                                0x0000000000001c08ULL
 
@@ -1278,7 +1278,7 @@
 // Size:        32-bits
 // Type:        Read only
 // Description: Temp sensor 1: external temperature
-//              In 100ths of a degree C
+//              In Q8.2 format
 //
 #define TEC_TS1_EXT_C                                                0x0000000000001c0cULL
 
@@ -1303,6 +1303,67 @@
 //              Bit 1: 1 = Diode error
 //
 #define TEC_TS1_ERROR                                                0x0000000000001c14ULL
+
+
+//
+// Register:    TEC_ENABLE
+// Size:        32-bits
+// Type:        Read/Write
+// Description: A 0-to-1 transition enables the TEC
+//
+#define TEC_ENABLE                                                   0x0000000000001c18ULL
+
+
+//
+// Register:    TEC_STATUS
+// Size:        32-bits
+// Type:        Read/Write
+// Description: TEC status
+//
+// Fields:
+//     NAME                           WID   POS TYPE RESET       DESCRIPTION
+//     oc_latched                     1       0 W1C  0           Latched overcurrent status
+//     oc_fault                       1       1 r/o  0           Overcurrent fault status
+//     tec_powerdown                  1       2 r/o  1           TEC is powered down
+//
+#define TEC_STATUS                                                   0x0000000000001c1cULL
+#define TEC_STATUS_oc_latched                                        0x0100000000001c1cULL
+#define TEC_STATUS_oc_fault                                          0x0101000000001c1cULL
+#define TEC_STATUS_tec_powerdown                                     0x0102000000001c1cULL
+
+
+//
+// Register:    TEC_MODE
+// Size:        32-bits
+// Type:        Read/Write
+// Description: TEC control mode
+//              1 = Manual
+//              2 = PID
+//              Any other value = idle
+//
+#define TEC_MODE                                                     0x0000000000001c20ULL
+
+
+//
+// Register:    TEC_MANUAL_DUTY_CYCLE
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Manually controlled duty cycle
+//
+#define TEC_MANUAL_DUTY_CYCLE                                        0x0000000000001c24ULL
+
+
+//
+// Register:    TEC_TEMP_SOURCE
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Temperature source for PID control
+//              0 = Invalid
+//              1 = Use temperature sensor 0
+//              2 = Use temperature sensor 1
+//              3 = Use the average of both sensors
+//
+#define TEC_TEMP_SOURCE                                              0x0000000000001c28ULL
 
 
 //

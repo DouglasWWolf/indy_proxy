@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "top_level_nct72_mgr_0_0",
-    "cell_name": "nct72_mgr",
+    "cell_name": "misc/TEC/nct72d_0/nct72_mgr",
     "component_reference": "xilinx.com:module_ref:nct72_mgr:1.0",
     "ip_revision": "1",
     "gen_directory": "../../../../../../project.gen/sources_1/bd/top_level/ip/top_level_nct72_mgr_0_0",

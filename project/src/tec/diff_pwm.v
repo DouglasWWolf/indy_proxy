@@ -51,7 +51,7 @@
 */
 
 
-module diff_pwm # (parameter FREQ_HZ=250000000, PWM_FREQ = 100000)
+module diff_pwm # (parameter FREQ_HZ=200000000, PWM_FREQ = 100000)
 (
     input clk, resetn,
 
@@ -62,7 +62,11 @@ module diff_pwm # (parameter FREQ_HZ=250000000, PWM_FREQ = 100000)
     input       output_en,
 
     // The PWM output signals
-    output reg pwm_a, pwm_b 
+    output reg pwm_a, pwm_b,
+
+    // This is asserted after the initial ramp-up is complete
+    // but only while "output_en" is true
+    output controlling 
 );
 
 
@@ -113,6 +117,9 @@ always @(posedge clk) begin
             ramp_duty_cycle <= ramp_duty_cycle + 1;
     end
 end
+
+// "Controlling" is asserted after the ramp up is complete
+assign controlling = (resetn == 1) & (output_en == 1) & (ramp_up == 0);
 //=============================================================================
 
 

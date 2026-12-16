@@ -4,25 +4,56 @@
 //
 //   Date     Who   Ver  Changes
 //====================================================================================
-// 12-Dec-26  DWW     1  Initial creation
+// 22-Nov-26  DWW     1  Initial creation
 //====================================================================================
 
 /*
-    TEC control and status registers for testing
+    Provides AXI register access to a TEC and the two temperature sensors 
+    that it uses
+
+    For sensor-error reporting:
+        Bit 0 = I2C error occurred, both internal and external temperatures are invalid
+        Bit 1 = A diode error occurred, external temperature is invalid
 */
 
 
-module tec_test_ctl # (parameter AW=8)
+module tec_ctl # (parameter AW=8)
 (
     input clk, resetn,
 
-    output reg[11:0] duty_cycle,
-    output reg       output_en,
-    output reg       oc_clear_stb,
-    
+    // Internal temperatures of temperature sensors
+    input[7:0]  internal_temp_0, internal_temp_1,
+
+    // External temperatures of temperature sensors
+    input[9:0]  external_temp_0, external_temp_1,
+
+    // Error reporting from the temperature sensors
+    input[1:0] sensor_err_0, sensor_err_1,
+
+    // These are used to clear sensor errors
+    output reg[1:0] clear_sensor_err_stb_0,
+    output reg[1:0] clear_sensor_err_stb_1,
+
+    // A 0-to-1 transition enables the TEC
+    output reg tec_enable,
+
+    // From the TEC driver
     input oc_fault,
     input oc_latched,
     input tec_power,
+
+    // To the TEC driver
+    output reg oc_clear_stb,
+
+    // Manually controlled TEC PWM duty cycle
+    output reg[11:0] manual_duty_cycle,
+
+    // 0 = Invalid, 1 = Use temp sensor 0, 2 = Use temp sensor 1, 3 = Average them
+    output reg[1:0] sensor_select,
+
+    // The TEC control mode: manual/PID/idle
+    output reg[1:0] control_mode,
+
 
     //================== This is an AXI4-Lite slave interface ==================
         
@@ -58,10 +89,93 @@ module tec_test_ctl # (parameter AW=8)
     //==========================================================================
 );  
 
+
 //=========================  AXI Register Map  =============================
-localparam REG_DUTY_CYCLE  = 0;
-localparam REG_OUTPUT_EN   = 1;
-localparam REG_STATUS      = 2;
+
+
+/*
+    @register Temp sensor 0: internal temperature
+    @rdesc    In degrees C
+    @rtype    RO    
+*/
+localparam REG_TS0_INT_C   = 0;
+
+
+/*
+    @register Temp sensor 1: internal temperature
+    @rdesc    In degrees C
+    @rtype    RO    
+*/
+localparam REG_TS1_INT_C   = 1;
+
+/*
+    @register Temp sensor 0: external temperature
+    @rdesc    In Q8.2 format
+    @rtype    RO    
+*/
+localparam REG_TS0_EXT_C   = 2;
+
+
+/*
+    @register Temp sensor 1: external temperature
+    @rdesc    In Q8.2 format
+    @rtype    RO
+*/
+localparam REG_TS1_EXT_C   = 3;
+
+/*
+    @register Temp sensor 0: errors
+    @rdesc    Bit 0: 1 = I2C error
+    @rdesc    Bit 1: 1 = Diode error
+    @rtype    W1C    
+*/
+localparam REG_TS0_ERROR   = 4;
+
+/*
+    @register Temp sensor 1: errors
+    @rdesc    Bit 0: 1 = I2C error
+    @rdesc    Bit 1: 1 = Diode error
+    @rtype    W1C
+*/
+localparam REG_TS1_ERROR   = 5;
+
+/*
+    @register A 0-to-1 transition enables the TEC
+*/
+localparam REG_ENABLE = 6;
+
+
+/*
+    @register TEC status
+    @field oc_latched    1  0 W1C 0 Latched overcurrent status
+    @field oc_fault      1  1 r/o 0 Overcurrent fault status
+    @field tec_powerdown 1  2 r/o 1 TEC is powered down
+*/
+localparam REG_STATUS = 7;
+
+/*
+    @register TEC control mode
+    @rdesc    1 = Manual
+    @rdesc    2 = PID
+    @rdesc    Any other value = idle
+*/
+localparam REG_MODE = 8;
+
+
+/*
+    @register Manually controlled duty cycle
+*/
+localparam REG_MANUAL_DUTY_CYCLE = 9;
+
+/*
+    @register Temperature source for PID control
+    @rdesc    0 = Invalid
+    @rdesc    1 = Use temperature sensor 0
+    @rdesc    2 = Use temperature sensor 1
+    @rdesc    3 = Use the average of both sensors
+*/
+localparam REG_TEMP_SOURCE = 10;
+
 //==========================================================================
 
 
@@ -97,19 +211,39 @@ localparam OKAY   = 0;
 localparam SLVERR = 2;
 localparam DECERR = 3;
 
+// This is how we report a broken sensor
+localparam BROKEN = 0;
+
+//==========================================================================
+// Compute temperatures in Celsius
+//==========================================================================
+reg[31:0] external_c[0:1], internal_c[0:1];
+always @(posedge clk) begin
+    external_c[0] <= (external_temp_0) - (64 << 2); // Q8.2 format
+    external_c[1] <= (external_temp_1) - (64 << 2); // Q8.2 formats
+    internal_c[0] <= (internal_temp_0) - 64;
+    internal_c[1] <= (internal_temp_1) - 64;
+end
+//==========================================================================
+
 
 //==========================================================================
 // This state machine handles AXI4-Lite write requests
 //==========================================================================
 always @(posedge clk) begin
 
-    oc_clear_stb <= 0;
+    // These strobe high for a single cycle at a time
+    clear_sensor_err_stb_0 <= 0;
+    clear_sensor_err_stb_1 <= 0;
+    oc_clear_stb           <= 0;
 
     // If we're in reset, initialize important registers
     if (resetn == 0) begin
         ashi_write_state  <= 0;
-        output_en         <= 0;
-        duty_cycle        <= 1000; 
+        tec_enable        <= 0;
+        manual_duty_cycle <= 1000;
+        sensor_select     <= 2;
+        control_mode      <= 1;
     end
     
     // Otherwise, we're not in reset...
@@ -124,9 +258,13 @@ always @(posedge clk) begin
                 // ashi_windex = index of register to be written
                 case (ashi_windx)
                
-                    REG_DUTY_CYCLE: duty_cycle   <= ashi_wdata;
-                    REG_OUTPUT_EN:  output_en    <= ashi_wdata[0];
-                    REG_STATUS:     oc_clear_stb <= ashi_wdata[0];
+                    REG_TS0_ERROR:         clear_sensor_err_stb_0 <= ashi_wdata;
+                    REG_TS1_ERROR:         clear_sensor_err_stb_1 <= ashi_wdata;
+                    REG_ENABLE:            tec_enable             <= ashi_wdata[0];
+                    REG_STATUS:            oc_clear_stb           <= ashi_wdata[0];                    
+                    REG_MANUAL_DUTY_CYCLE: manual_duty_cycle      <= ashi_wdata;
+                    REG_TEMP_SOURCE:       sensor_select          <= ashi_wdata;
+                    REG_MODE:              control_mode           <= ashi_wdata;
 
                     // Writes to any other register are a decode-error
                     default: ashi_wresp <= DECERR;
@@ -150,9 +288,10 @@ always @(posedge clk) begin
     // If we're in reset, initialize important registers
     if (resetn == 0) begin
         ashi_read_state <= 0;
+    end
     
     // If we're not in reset, and a read-request has occured...        
-    end else if (ashi_read) begin
+    else if (ashi_read) begin
    
         // Assume for the moment that the result will be OKAY
         ashi_rresp <= OKAY;              
@@ -161,12 +300,28 @@ always @(posedge clk) begin
         case (ashi_rindx)
             
             // Allow a read from any valid register                
-            REG_DUTY_CYCLE:      ashi_rdata <= duty_cycle;
-            REG_OUTPUT_EN:       ashi_rdata <= output_en;
-            REG_STATUS:          ashi_rdata <= {tec_power, oc_fault, oc_latched};
+            REG_TS0_INT_C:         ashi_rdata <= (sensor_err_0[0]) ? BROKEN : internal_c[0];
+            REG_TS1_INT_C:         ashi_rdata <= (sensor_err_1[0]) ? BROKEN : internal_c[1];
+            REG_TS0_EXT_C:         ashi_rdata <= (sensor_err_0)    ? BROKEN : external_c[0];
+            REG_TS1_EXT_C:         ashi_rdata <= (sensor_err_1)    ? BROKEN : external_c[1];
+            REG_TS0_ERROR:         ashi_rdata <= sensor_err_0;
+            REG_TS1_ERROR:         ashi_rdata <= sensor_err_1;
+            REG_ENABLE:            ashi_rdata <= tec_enable;
+            REG_MANUAL_DUTY_CYCLE: ashi_rdata <= manual_duty_cycle;
+            REG_TEMP_SOURCE:       ashi_rdata <= sensor_select;
+            REG_MODE:              ashi_rdata <= control_mode;
+            REG_STATUS:            ashi_rdata <= {
+                                                   ~tec_power,
+                                                   oc_fault,
+                                                   oc_latched
+                                                 };            
 
             // Reads of any other register are a decode-error
-            default: ashi_rresp <= DECERR;
+            default:
+                begin
+                    ashi_rresp <= DECERR;
+                    ashi_rdata <= 0;
+                end
 
         endcase
     end
