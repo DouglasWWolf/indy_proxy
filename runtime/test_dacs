@@ -1,0 +1,37 @@
+source bash_registers fpga_reg.h
+
+fetch_adc()
+{
+    local adc=$1
+    local channel=$2
+    local address=$((UCI_ADC + $adc*32 + $channel*4))
+    pcireg -dec $address
+}
+
+#
+# Set VPRE_TOP (sw=0) to 0
+pcireg $UW_DAC_CHANNEL 0
+pcireg $UW_DAC_VALUE   0
+
+# Set VPRE_TOP (sw=1) to 1
+pcireg $UW_DAC_CHANNEL 1
+pcireg $UW_DAC_VALUE   0xFFFF
+
+# We want to manually control the vpre_top_sw
+pcireg $UW_SWITCH_MASK 2
+
+pcireg $UW_MANUAL_SWITCHES 0
+lo=$(fetch_adc 1 0)
+
+pcireg $UW_MANUAL_SWITCHES 2
+hi=$(fetch_adc 1 0)
+
+pcireg $UW_DAC_MASK 0
+pcireg $UW_SWITCH_MASK 0
+
+echo "sw=0, vpre_top =" $lo
+echo "sw=1, vpre_top =" $hi
+
+delta=$((hi - lo))
+test $delta -gt 10000 && echo "Pass" || echo "Fail"
+
