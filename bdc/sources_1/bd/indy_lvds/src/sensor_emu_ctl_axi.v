@@ -117,7 +117,7 @@ reg [REGISTER_COUNT-1:0] rstrobe, wstrobe;
 
 
 /*
-    @register Sensor emulation - specifies the width of the programmable pattern in bits
+    @register Sensor emulation - specifies the width of the programmable pattern in bytes
     @rtype    ro
 */
 localparam REG_PATTERN_WIDTH    = 0;  
@@ -166,8 +166,8 @@ localparam REG_SIM_SELECT       = 5;
 /*
     @register Sensor emulation - FIFO control : Resets (i.e., clears) the pattern FIFOs
     @rdesc    >> It is not possible to reset an active FIFO <<
-    @field f0_reset 1 0 RO 0 1 = Hold FIFO_0 in reset (i.e., empty it)
-    @field f1_reset 1 1 RO 0 1 = Hold FIFO_1 in reset (i.e., empty it)
+    @field f0_reset 1 0 RW 0 1 = Hold FIFO_0 in reset (i.e., empty it)
+    @field f1_reset 1 1 RW 0 1 = Hold FIFO_1 in reset (i.e., empty it)
 */
 localparam REG_FIFO_CTL         = 6;   
 
@@ -203,7 +203,7 @@ localparam REG_LOAD_F1          = 9;
     @rdesc >     continues from FIFO_1.   If FIFO_0 is not currently active, then frame
     @rdesc >     generation commences immediately from FIFO_1
     @rdesc >
-    @rdesc > Any other value : nothing happens
+    @rdesc > Any other value is invalid
     @rdesc
     @rdesc It is not possible to start frame generation from an empty FIFO
 
@@ -303,7 +303,8 @@ always @(posedge clk) begin
 
     // If we're in reset, initialize important registers
     if (resetn == 0) begin
-        ashi_write_state <= 0;
+        ashi_write_state      <= 0;
+        axi_reg[REG_FIFO_CTL] <= 0;
     end
     
     // If we're not in reset, and a write-request has occured...        

@@ -157,9 +157,7 @@ module uw_ctl # (parameter AW=8)
     @rdesc 4 = Run input queue 0 (unsafe)
     @rdesc 5 = Run input queue 1 (unsafe)
     @rdesc --------------------------------
-    @rdesc Starting a run on a suspended input queue will immediately
-    @rdesc cause an undeflow error.  Un-suspend the queue before issuing
-    @rdesc a run command for that queue
+    @rdesc Un-suspend a queue before issuing a run command for that queue
    
 */
 
@@ -175,6 +173,7 @@ localparam REG_CTL_COMMAND = 0;
 
 /*
     @register Userwave engine error flags
+    @rtype    W1C
     @field underflow     1 0 W1C 0  Userwave host-RAM buffer is empty
     @field short_uwc     1 1 W1C 0  UWC with duration less than 4 detected
     @field q0_alignment  1 2 W1C 0  Memory misalignment detected on queue 0
@@ -187,7 +186,7 @@ localparam REG_ERRORS = 1;
 /*
     @register Userwave engine status flags
     @rtype RO
-    @field halted    1 0 RO 0 Userwave engine is halted
+    @field halted    1 0 RO 1 Userwave engine is halted
     @field queue     1 1 RO 0 Which input queue is selected?
     @field q0_active 1 2 RO 0 Does queue 0 have data ready to feed?
     @field q1_active 1 3 RO 0 Does queue 1 have data ready to feed?
@@ -253,6 +252,7 @@ localparam REG_MANUAL_SWITCHES = 10;
 
 /*
     @register If this is 1, sensor module is generating PA_SYNC
+    @rtype    ro
 */
 localparam REG_PA_SYNC_ALIVE = 11;
 
@@ -275,7 +275,7 @@ localparam REG_Q0_HOST_ADDR_L = 18;
 
 /*
     @register Userwave input queue 0: capacity of host-RAM buffer
-    @reg      This value is measured in UWC.  1 UWC is 64 bytes wide.
+    @rdesc    This value is measured in UWC.  1 UWC is 64 bytes wide.
 */
 localparam REG_Q0_HOST_CAPACITY = 19;
 
@@ -317,7 +317,7 @@ localparam REG_Q1_HOST_ADDR_L = 34;
 
 /*
     @register Userwave input queue 1: capacity of host-RAM buffer
-    @reg      This value is measured in UWC.  1 UWC is 64 bytes wide.
+    @rdesc    This value is measured in UWC.  1 UWC is 64 bytes wide.
 */
 localparam REG_Q1_HOST_CAPACITY = 35;
 
@@ -333,7 +333,7 @@ localparam REG_Q1_UWC_PROVIDED_L = 37;
 
 
 /*
-    @register Userwave input queue 0: amount of free space in the host RAM buffer.
+    @register Userwave input queue 1: amount of free space in the host RAM buffer.
     @rdesc    This value is measured in UWC.  1 UWC is 64 bytes
     @rtype    ro
 */

@@ -160,8 +160,8 @@ localparam REG_ENABLE = 6;
 /*
     @register TEC status
     @field oc_latched    1  0 W1C 0 Latched overcurrent status
-    @field oc_fault      1  1 r/o 0 Overcurrent fault status
-    @field tec_powerdown 1  2 r/o 1 TEC is powered down
+    @field oc_fault      1  1 RO  0 Overcurrent fault status
+    @field tec_powerdown 1  2 RO  1 TEC is powered down
 */
 localparam REG_STATUS = 7;
 

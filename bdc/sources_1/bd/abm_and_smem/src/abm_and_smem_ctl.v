@@ -87,11 +87,12 @@ module abm_and_smem_ctl # (parameter AW=8)
 
 //=========================  AXI Register Map  =============================
 /*
-    @register Copy an ABM from host-RAM into one or both ABM buffers
+    @register Copy an ABM from host-RAM into one or both ABM buffers.
+    @rdesc    The bits will each clear back to 0 when the copy is complete
+    @rtype    auto-clear
     @rname    REG_LOAD_ABM_VIA_PCI
-    @rtype    wo
-    @field load_0 1 0 WO n/a Copy ABM from host RAM to ABM buffer #0
-    @field load_1 1 1 WO n/a Copy ABM from host RAM to ABM buffer #1    
+    @field load_0 1 0 RW 0 Copy ABM from host RAM to ABM buffer #0
+    @field load_1 1 1 RW 0 Copy ABM from host RAM to ABM buffer #1    
 */
 localparam REG_LOAD_VIA_PCI   =  0;
 
@@ -111,8 +112,8 @@ localparam REG_SELECT_HSI     =  3;
 
 /* 
     @register Write a 1 to force all rows of the next received ABM
-    @rdesc    to be written to cache and SMEM.
-    @rdesc    Auto-clears to 0.
+    @rdesc    to be written to cache and SMEM.  Auto-clears back to 0
+    @rtype    WO
 */ 
 localparam REG_FORCE_SMEM     =  4;
 
@@ -354,7 +355,6 @@ always @(posedge clk) begin
                     REG_ABM_HOST_ADDR_H: ashi_rdata <= abm_host_addr[63:32];
                     REG_ABM_HOST_ADDR_L: ashi_rdata <= abm_host_addr[31:00];
                     REG_SELECT_HSI:      ashi_rdata <= select_hsi;
-                    REG_FORCE_SMEM:      ashi_rdata <= 0;
                     REG_SMEM_ROWS_UPD:   ashi_rdata <= smem_rows_updated;
                     REG_SMEM_WORDS_UPD:  ashi_rdata <= smem_words_updated;
                     REG_SMEM_BUSY:       ashi_rdata <= smem_writer_busy;

@@ -9,7 +9,7 @@
 //
 // Register:    RTL_MAJOR
 // Size:        32-bits
-// Type:        Read/Write
+// Type:        Read only
 // Description: "major" portion of RTL revision "major.minor.build"
 //
 #define RTL_MAJOR                                                    0x0000000000000000ULL
@@ -18,7 +18,7 @@
 //
 // Register:    RTL_MINOR
 // Size:        32-bits
-// Type:        Read/Write
+// Type:        Read only
 // Description: "minor" portion of RTL revision "major.minor.build"
 //
 #define RTL_MINOR                                                    0x0000000000000004ULL
@@ -27,16 +27,25 @@
 //
 // Register:    RTL_BUILD
 // Size:        32-bits
-// Type:        Read/Write
+// Type:        Read only
 // Description: "build" portion of RTL revision "major.minor.build"
 //
 #define RTL_BUILD                                                    0x0000000000000008ULL
 
 
 //
+// Register:    RTL_RCAND
+// Size:        32-bits
+// Type:        Read only
+// Description: "candidate" version.  Always 0 for a genuine release
+//
+#define RTL_RCAND                                                    0x000000000000000cULL
+
+
+//
 // Register:    RTL_DATE
 // Size:        32-bits
-// Type:        Read/Write
+// Type:        Read only
 // Description: Build date
 //
 // Fields:
@@ -54,7 +63,7 @@
 //
 // Register:    RTL_TYPE
 // Size:        32-bits
-// Type:        Read/Write
+// Type:        Read only
 // Description: Uniquely identifies this RTL design
 //
 #define RTL_TYPE                                                     0x0000000000000014ULL
@@ -63,8 +72,8 @@
 //
 // Register:    RTL_TIME
 // Size:        32-bits
-// Type:        Read/Write
-// Description: Build date
+// Type:        Read only
+// Description: Build time
 //
 // Fields:
 //     NAME                           WID   POS TYPE RESET       DESCRIPTION
@@ -81,7 +90,7 @@
 //
 // Register:    RTL_GIT_HASH
 // Size:        This is an array of five consecutive 32-bit registers
-// Type:        Read/Write
+// Type:        Read only
 // Description: Git commit hash
 //
 #define RTL_GIT_HASH                                                 0x0000000000000040ULL
@@ -90,13 +99,14 @@
 //
 // Register:    REG_LOAD_ABM_VIA_PCI
 // Size:        32-bits
-// Type:        Write only
-// Description: Copy an ABM from host-RAM into one or both ABM buffers
+// Type:        auto-clear
+// Description: Copy an ABM from host-RAM into one or both ABM buffers.
+//              The bits will each clear back to 0 when the copy is complete
 //
 // Fields:
 //     NAME                           WID   POS TYPE RESET       DESCRIPTION
-//     load_0                         1       0 WO   n/a         Copy ABM from host RAM to ABM buffer #0
-//     load_1                         1       1 WO   n/a         Copy ABM from host RAM to ABM buffer #1
+//     load_0                         1       0 RW   0           Copy ABM from host RAM to ABM buffer #0
+//     load_1                         1       1 RW   0           Copy ABM from host RAM to ABM buffer #1
 //
 #define REG_LOAD_ABM_VIA_PCI                                         0x0000000000001000ULL
 #define REG_LOAD_ABM_VIA_PCI_load_0                                  0x0100000000001000ULL
@@ -125,10 +135,9 @@
 //
 // Register:    REG_FORCE_SMEM
 // Size:        32-bits
-// Type:        Read/Write
+// Type:        Write only
 // Description: Write a 1 to force all rows of the next received ABM
-//              to be written to cache and SMEM.
-//              Auto-clears to 0.
+//              to be written to cache and SMEM.  Auto-clears back to 0
 //
 #define REG_FORCE_SMEM                                               0x0000000000001010ULL
 
@@ -292,7 +301,7 @@
 // Register:    MC_FRAME_COUNT_1
 // Size:        32-bits
 // Type:        Read only
-// Description: Number of frames transmitted on channel 0
+// Description: Number of frames transmitted on channel 1
 //
 #define MC_FRAME_COUNT_1                                             0x0000000000001140ULL
 
@@ -340,8 +349,7 @@
 // Register:    MC_FD_BUCKET_SIZE
 // Size:        32-bits
 // Type:        Read/Write
-// Description: How many different "buckets" are there for data-frames?
-//              Each "bucket" is associated with a different UDP destination port.
+// Description: How many frames will fit into a single data-frame "bucket"?
 //
 #define MC_FD_BUCKET_SIZE                                            0x0000000000001154ULL
 
@@ -350,7 +358,8 @@
 // Register:    MC_FD_BUCKET_COUNT
 // Size:        32-bits
 // Type:        Read/Write
-// Description: How many frames will fit into a single data-frame "bucket"?
+// Description: How many different "buckets" are there for data-frames?
+//              Each "bucket" is associated with a different UDP destination port.
 //
 #define MC_FD_BUCKET_COUNT                                           0x0000000000001158ULL
 
@@ -525,9 +534,9 @@
 // Size:        32-bits
 // Type:        Read only
 // Description: Array of ADC readings
-//              UCI_DAC = 32 channels, one reading per channel
-//              DIG_DAC = 16 channels, one reading per channel
-//              AUX_DAC =  8 channels, one reading per channel
+//              UCI_ADC = 24 channels, one reading per channel
+//              DIG_ADC = 16 channels, one reading per channel
+//              AUX_ADC =  8 channels, one reading per channel
 //
 #define UCI_ADC                                                      0x0000000000001300ULL
 
@@ -709,7 +718,7 @@
 // Register:    SEMU_PATTERN_WIDTH
 // Size:        32-bits
 // Type:        Read only
-// Description: Sensor emulation - specifies the width of the programmable pattern in bits
+// Description: Sensor emulation - specifies the width of the programmable pattern in bytes
 //
 #define SEMU_PATTERN_WIDTH                                           0x0000000000001500ULL
 
@@ -785,8 +794,8 @@
 //
 // Fields:
 //     NAME                           WID   POS TYPE RESET       DESCRIPTION
-//     f0_reset                       1       0 RO   0           1 = Hold FIFO_0 in reset (i.e., empty it)
-//     f1_reset                       1       1 RO   0           1 = Hold FIFO_1 in reset (i.e., empty it)
+//     f0_reset                       1       0 RW   0           1 = Hold FIFO_0 in reset (i.e., empty it)
+//     f1_reset                       1       1 RW   0           1 = Hold FIFO_1 in reset (i.e., empty it)
 //
 #define SEMU_FIFO_CTL                                                0x0000000000001518ULL
 #define SEMU_FIFO_CTL_f0_reset                                       0x0100000000001518ULL
@@ -833,7 +842,7 @@
 //              >     continues from FIFO_1.   If FIFO_0 is not currently active, then frame
 //              >     generation commences immediately from FIFO_1
 //              >
-//              > Any other value : nothing happens
+//              > Any other value is invalid
 //              
 //              It is not possible to start frame generation from an empty FIFO
 //
@@ -864,9 +873,7 @@
 //              4 = Run input queue 0 (unsafe)
 //              5 = Run input queue 1 (unsafe)
 //              --------------------------------
-//              Starting a run on a suspended input queue will immediately
-//              cause an undeflow error.  Un-suspend the queue before issuing
-//              a run command for that queue
+//              Un-suspend a queue before issuing a run command for that queue
 //
 #define UW_CTL_COMMAND                                               0x0000000000001600ULL
 
@@ -874,7 +881,7 @@
 //
 // Register:    UW_ERRORS
 // Size:        32-bits
-// Type:        Read/Write
+// Type:        W1C
 // Description: Userwave engine error flags
 //
 // Fields:
@@ -903,7 +910,7 @@
 //
 // Fields:
 //     NAME                           WID   POS TYPE RESET       DESCRIPTION
-//     halted                         1       0 RO   0           Userwave engine is halted
+//     halted                         1       0 RO   1           Userwave engine is halted
 //     queue                          1       1 RO   0           Which input queue is selected?
 //     q0_active                      1       2 RO   0           Does queue 0 have data ready to feed?
 //     q1_active                      1       3 RO   0           Does queue 1 have data ready to feed?
@@ -1015,7 +1022,7 @@
 //
 // Register:    UW_PA_SYNC_ALIVE
 // Size:        32-bits
-// Type:        Read/Write
+// Type:        Read only
 // Description: If this is 1, sensor module is generating PA_SYNC
 //
 #define UW_PA_SYNC_ALIVE                                             0x000000000000162cULL
@@ -1047,6 +1054,7 @@
 // Size:        32-bits
 // Type:        Read/Write
 // Description: Userwave input queue 0: capacity of host-RAM buffer
+//              This value is measured in UWC.  1 UWC is 64 bytes wide.
 //
 #define UW_Q0_HOST_CAPACITY                                          0x000000000000164cULL
 
@@ -1097,6 +1105,7 @@
 // Size:        32-bits
 // Type:        Read/Write
 // Description: Userwave input queue 1: capacity of host-RAM buffer
+//              This value is measured in UWC.  1 UWC is 64 bytes wide.
 //
 #define UW_Q1_HOST_CAPACITY                                          0x000000000000168cULL
 
@@ -1115,7 +1124,7 @@
 // Register:    UW_Q1_UWC_HOST_FREE
 // Size:        32-bits
 // Type:        Read only
-// Description: Userwave input queue 0: amount of free space in the host RAM buffer.
+// Description: Userwave input queue 1: amount of free space in the host RAM buffer.
 //              This value is measured in UWC.  1 UWC is 64 bytes
 //
 #define UW_Q1_UWC_HOST_FREE                                          0x0000000000001698ULL
@@ -1190,9 +1199,9 @@
 // Size:        32-bits
 // Type:        Read only
 // Description: Array of ADC readings
-//              UCI_DAC = 32 channels, one reading per channel
-//              DIG_DAC = 16 channels, one reading per channel
-//              AUX_DAC =  8 channels, one reading per channel
+//              UCI_ADC = 24 channels, one reading per channel
+//              DIG_ADC = 16 channels, one reading per channel
+//              AUX_ADC =  8 channels, one reading per channel
 //
 #define DIG_ADC                                                      0x0000000000001800ULL
 
@@ -1238,9 +1247,9 @@
 // Size:        32-bits
 // Type:        Read only
 // Description: Array of ADC readings
-//              UCI_DAC = 32 channels, one reading per channel
-//              DIG_DAC = 16 channels, one reading per channel
-//              AUX_DAC =  8 channels, one reading per channel
+//              UCI_ADC = 24 channels, one reading per channel
+//              DIG_ADC = 16 channels, one reading per channel
+//              AUX_ADC =  8 channels, one reading per channel
 //
 #define AUX_ADC                                                      0x0000000000001a00ULL
 
@@ -1389,8 +1398,8 @@
 // Fields:
 //     NAME                           WID   POS TYPE RESET       DESCRIPTION
 //     oc_latched                     1       0 W1C  0           Latched overcurrent status
-//     oc_fault                       1       1 r/o  0           Overcurrent fault status
-//     tec_powerdown                  1       2 r/o  1           TEC is powered down
+//     oc_fault                       1       1 RO   0           Overcurrent fault status
+//     tec_powerdown                  1       2 RO   1           TEC is powered down
 //
 #define TEC_STATUS                                                   0x0000000000001c1cULL
 #define TEC_STATUS_oc_latched                                        0x0100000000001c1cULL
@@ -1510,7 +1519,7 @@
 // Type:        Read only
 // Description: Chip Interface clock - VCO configuration.  See "Clock Configuration Register 0" in PG065.
 //              
-//              >                 REF_CLOCK * (clkfbout_mlt + clkfbout_frac/1000)
+//              >                 REF_CLOCK * (clkfbout_mult + clkfbout_frac/1000)
 //              > VCO frequency = ------------------------------------------------
 //              >                                 divclk_divide
 //
@@ -1535,7 +1544,7 @@
 //              
 //              >                                   VCO frequency
 //              >     clock frequency = ------------------------------------
-//              >                       (clkout_divide + clockout_frac/1000)
+//              >                       (clkout_divide + clkout_frac/1000)
 //
 // Fields:
 //     NAME                           WID   POS TYPE RESET       DESCRIPTION

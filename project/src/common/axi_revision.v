@@ -83,23 +83,31 @@ module axi_revision
 
     /*
         @register "major" portion of RTL revision "major.minor.build"
+        @rtype ro
     */
     localparam REG_MAJOR       = 0;
 
     /*
         @register "minor" portion of RTL revision "major.minor.build"
+        @rtype ro        
     */
     localparam REG_MINOR       = 1;
     
     /*
         @register "build" portion of RTL revision "major.minor.build"
+        @rtype ro        
     */
     localparam REG_BUILD       = 2;
 
+    /*
+        @register "candidate" version.  Always 0 for a genuine release
+        @rtype    ro
+    */
     localparam REG_RCAND       = 3;
 
     /*
         @register Build date
+        @rtype    ro
         @field month  8 24 RO N/A Build month (1 thru 12)
         @field day    8 16 RO N/A Build date  (1 thru 31)
         @field year  16  0 RO N/A Build year  (4 digit year)
@@ -108,13 +116,19 @@ module axi_revision
 
     /*
         @register Uniquely identifies this RTL design
+        @rtype    ro
         @rname    REG_TYPE
     */
     localparam REG_RTL_TYPE    = 5;
+    
+    /*
+        Intentionally left undocumented
+    */
     localparam REG_RTL_SUBTYPE = 6;
 
     /*
-        @register Build date
+        @register Build time
+        @rtype    ro
         @field hour  8 16 RO N/A Build hour   (0 thru 23)
         @field min   8  8 RO N/A Build minute (0 thru 59)
         @field sec   8  0 RO N/A Build second (0 thru 59)
@@ -124,6 +138,7 @@ module axi_revision
 
     /*
         @register Git commit hash
+        @rtype    ro
         @rsize    This is an array of five consecutive 32-bit registers
         @rname    REG_GIT_HASH
     */

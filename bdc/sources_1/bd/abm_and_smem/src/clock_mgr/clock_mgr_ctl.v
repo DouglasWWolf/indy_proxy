@@ -77,7 +77,7 @@ localparam REG_REF_CLOCK = 0;
     @register Chip Interface clock - VCO configuration.  See "Clock Configuration Register 0" in PG065.
     @rtype ro
     @rdesc
-    @rdesc >                 REF_CLOCK * (clkfbout_mlt + clkfbout_frac/1000) 
+    @rdesc >                 REF_CLOCK * (clkfbout_mult + clkfbout_frac/1000) 
     @rdesc > VCO frequency = ------------------------------------------------
     @rdesc >                                 divclk_divide
 
@@ -94,7 +94,7 @@ localparam REG_CLOCK_VCO = 1;
     @rdesc     
     @rdesc >                                   VCO frequency
     @rdesc >     clock frequency = ------------------------------------
-    @rdesc >                       (clkout_divide + clockout_frac/1000)
+    @rdesc >                       (clkout_divide + clkout_frac/1000)
     @field clkout_divide  8 0 RW n/a Integer portion of VCO divide value
     @field clkout_frac   10 8 RW n/a Fractional portion of VCO divide value
 */

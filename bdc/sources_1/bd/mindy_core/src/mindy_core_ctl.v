@@ -143,7 +143,7 @@ localparam REG_PACKETS_PER_GROUP = 12;
 localparam REG_FRAME_COUNT_0     = 15;
 
 /*
-    @register Number of frames transmitted on channel 0
+    @register Number of frames transmitted on channel 1
     @rtype r/o
 */
 localparam REG_FRAME_COUNT_1     = 16;
@@ -176,13 +176,13 @@ localparam REG_FRAMES_PER_PERIOD = 20;
 
 
 /*
-    @register How many different "buckets" are there for data-frames?
-    @rdesc    Each "bucket" is associated with a different UDP destination port.
+    @register How many frames will fit into a single data-frame "bucket"?
 */
 localparam REG_FD_BUCKET_SIZE    = 21;
 
 /*
-    @register How many frames will fit into a single data-frame "bucket"?
+    @register How many different "buckets" are there for data-frames?
+    @rdesc    Each "bucket" is associated with a different UDP destination port.
 */
 localparam REG_FD_BUCKET_COUNT   = 22;
 

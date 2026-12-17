@@ -34,17 +34,17 @@ preplace netloc mindy_core_ctl_0_RFD_ADDR 1 1 2 N 630 NJ
 preplace netloc mindy_core_ctl_0_RFD_SIZE 1 1 2 N 650 NJ
 preplace netloc mindy_core_ctl_0_RMD_ADDR 1 1 2 N 670 NJ
 preplace netloc mindy_core_ctl_0_RMD_SIZE 1 1 2 N 690 NJ
+preplace netloc mindy_core_ctl_FC_UDP_PORT 1 1 2 N 430 NJ
+preplace netloc mindy_core_ctl_FD_BUCKET_COUNT 1 1 2 N 470 NJ
+preplace netloc mindy_core_ctl_FD_BUCKET_SIZE 1 1 2 N 490 NJ
+preplace netloc mindy_core_ctl_FD_UDP_PORT_BASE 1 1 2 N 390 NJ
+preplace netloc mindy_core_ctl_FRAMES_PER_PERIOD 1 1 2 N 510 NJ
+preplace netloc mindy_core_ctl_MD_UDP_PORT 1 1 2 N 550 NJ
 preplace netloc mindy_core_ctl_PACKETS_PER_GROUP 1 1 1 N 310
 preplace netloc rdmx_shim_FRAME_COUNT0 1 1 2 N 530 NJ
 preplace netloc rdmx_shim_FRAME_COUNT1 1 1 2 N 410 NJ
 preplace netloc sys_clk_1 1 0 4 40 230 400 110 800 760 1160
 preplace netloc sys_resetn_1 1 0 4 20J 250 400 570 820 10 1140
-preplace netloc mindy_core_ctl_MD_UDP_PORT 1 1 2 N 550 NJ
-preplace netloc mindy_core_ctl_FD_BUCKET_SIZE 1 1 2 N 490 NJ
-preplace netloc mindy_core_ctl_FRAMES_PER_PERIOD 1 1 2 N 510 NJ
-preplace netloc mindy_core_ctl_FD_BUCKET_COUNT 1 1 2 N 470 NJ
-preplace netloc mindy_core_ctl_FC_UDP_PORT 1 1 2 N 430 NJ
-preplace netloc mindy_core_ctl_FD_UDP_PORT_BASE 1 1 2 N 390 NJ
 preplace netloc AXIS_FD_IN_1 1 0 1 NJ 70
 preplace netloc AXIS_MD_IN_1 1 0 1 NJ 130
 preplace netloc S_AXI_CTL_1 1 0 1 NJ 310
@@ -61,7 +61,7 @@ levelinfo -pg 1 0 220 610 980 1320 1500
 pagesize -pg 1 -db -bbox -sgen -140 0 1630 770
 ",
    "No Loops_ScaleFactor":"0.8",
-   "No Loops_TopLeft":"-135,-110",
+   "No Loops_TopLeft":"-134,-110",
    "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0 TLS
 #  -string -flagsOSRD
 preplace port AXIS_FD0 -pg 1 -lvl 0 -x -80 -y -40 -defaultsOSRD

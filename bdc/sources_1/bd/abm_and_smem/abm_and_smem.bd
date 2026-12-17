@@ -1779,6 +1779,9 @@
                 "value": "AXI4LITE",
                 "value_src": "constant"
               },
+              "FREQ_HZ": {
+                "value": "160000000"
+              },
               "ID_WIDTH": {
                 "value": "0",
                 "value_src": "constant"
@@ -1862,10 +1865,6 @@
               "MAX_BURST_LENGTH": {
                 "value": "1",
                 "value_src": "auto"
-              },
-              "CLK_DOMAIN": {
-                "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
-                "value_src": "default_prop"
               },
               "NUM_READ_THREADS": {
                 "value": "1",
@@ -1998,10 +1997,6 @@
               },
               "FREQ_HZ": {
                 "value": "160000000"
-              },
-              "CLK_DOMAIN": {
-                "value": "abm_and_smem_clk_wiz_0_0_chipif_clk",
-                "value_src": "default_prop"
               }
             }
           },
