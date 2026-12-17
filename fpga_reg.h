@@ -1268,7 +1268,7 @@
 // Size:        32-bits
 // Type:        Read only
 // Description: Temp sensor 0: external temperature
-//              In Q8.2 format
+//              In signed Q8.2 format
 //
 #define TEC_TS0_EXT_C                                                0x0000000000001c08ULL
 
@@ -1278,7 +1278,7 @@
 // Size:        32-bits
 // Type:        Read only
 // Description: Temp sensor 1: external temperature
-//              In Q8.2 format
+//              In signed Q8.2 format
 //
 #define TEC_TS1_EXT_C                                                0x0000000000001c0cULL
 
@@ -1354,6 +1354,15 @@
 
 
 //
+// Register:    TEC_PID_DUTY_CYCLE
+// Size:        32-bits
+// Type:        Read only
+// Description: TEC duty-cycle from PID loop
+//
+#define TEC_PID_DUTY_CYCLE                                           0x0000000000001c28ULL
+
+
+//
 // Register:    TEC_TEMP_SOURCE
 // Size:        32-bits
 // Type:        Read/Write
@@ -1363,7 +1372,61 @@
 //              2 = Use temperature sensor 1
 //              3 = Use the average of both sensors
 //
-#define TEC_TEMP_SOURCE                                              0x0000000000001c28ULL
+#define TEC_TEMP_SOURCE                                              0x0000000000001c2cULL
+
+
+//
+// Register:    TEC_SETPOINT
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Target temperature of the TEC in Q12.6
+//
+#define TEC_SETPOINT                                                 0x0000000000001c30ULL
+
+
+//
+// Register:    TEC_KP
+// Size:        32-bits
+// Type:        Read/Write
+// Description: P constant for TEC PID control in Q12.6
+//
+#define TEC_KP                                                       0x0000000000001c34ULL
+
+
+//
+// Register:    TEC_KI
+// Size:        32-bits
+// Type:        Read/Write
+// Description: I constant for TEC PID control in Q12.6
+//
+#define TEC_KI                                                       0x0000000000001c38ULL
+
+
+//
+// Register:    TEC_KD
+// Size:        32-bits
+// Type:        Read/Write
+// Description: D constant for TEC PID control in Q12.6
+//
+#define TEC_KD                                                       0x0000000000001c3cULL
+
+
+//
+// Register:    TEC_MIN_DUTY_CYCLE
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Minimum allowed duty cycle for the TEC, between 100 and 1000
+//
+#define TEC_MIN_DUTY_CYCLE                                           0x0000000000001c40ULL
+
+
+//
+// Register:    TEC_MAX_DUTY_CYCLE
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Maximum allowed duty cycle for the TEC, between 1000 and 1900
+//
+#define TEC_MAX_DUTY_CYCLE                                           0x0000000000001c44ULL
 
 
 //

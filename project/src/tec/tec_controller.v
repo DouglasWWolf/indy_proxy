@@ -17,13 +17,14 @@ module tec_controller #
 (
     parameter FREQ_HZ  = 200000000,
     parameter PWM_FREQ = 100000
-
 )
 (
+    (* X_INTERFACE_INFO      = "xilinx.com:signal:clock:1.0 clk CLK" *)
+    (* X_INTERFACE_PARAMETER = "ASSOCIATED_RESET resetn:pid_resetn" *)
     input clk,
     input resetn,
 
-    // This is asserted if the TEC is controlling PWMa
+    // This is asserted if the TEC-driver is controlling PWM
     input tec_controlling,
 
     // 0 = Idle, 1 = Manual, 2 = PID
@@ -31,6 +32,17 @@ module tec_controller #
     
     // In manual mode, this is the duty cycle we drive
     input[11:0] manual_duty_cycle,
+
+    // The measured temperature of the sensor-module
+    output reg signed [17:0] sensor_temp, // Q12.6 format
+
+    // Controls for the PID computation
+    output reg          pid_start_stb,
+    input               pid_complete_stb,
+    input signed [17:0] pid_result, // Q12.6 format
+    output reg          pid_resetn,
+    output reg   [11:0] pid_duty_cycle,
+
 
     // 1 = Use external_temp_0
     // 2 = Use external_temp 1
@@ -41,7 +53,7 @@ module tec_controller #
     input [9:0] external_temp_0, external_temp_1,
     input [1:0] external_err_0,  external_err_1,
 
-    // Goes the the TEC-driver to tell it about fault conditions
+    // Goes to the TEC-driver to tell it about fault conditions
     output ext_fault,
 
     // The duty cycle for the TEC-driver, clamped to a safe range
@@ -69,8 +81,8 @@ localparam MAX_SAFE_DUTY = CLOCKS_PER_PWM_PERIOD - FIVE_PERCENT;
 localparam MODE_MANUAL = 1;
 localparam MODE_PID    = 2;
 
-// The duty cycle computed by the PID controller
-wire signed [WIDTH-1:0] pid_duty_cycle;
+// The PID frequency is 10 Hz
+localparam PID_PERIOD = (FREQ_HZ / 10);
 
 //=============================================================================
 // "duty_cycle" is either the manual duty cycle, the PID-computed duty-cycle
@@ -89,7 +101,7 @@ always @(posedge clk) begin
         duty_cycle <= manual_duty_cycle;
         
     else if (control_mode == MODE_PID)
-        duty_cycle <= (pid_duty_cycle >>> FRAC_BITS) + DUTY_CYCLE_MIDPOINT;
+        duty_cycle <= pid_duty_cycle;
     
     else
         duty_cycle <= DUTY_CYCLE_MIDPOINT;
@@ -113,8 +125,7 @@ end
 // Be aware that external_temp_0 and external_temp_1 need to have 64 degrees
 // subtracted from them in order to be true Celsius
 //=============================================================================
-reg signed [WIDTH-1:0] sensor_temp; // Q12.6 format
-reg                    sensor_err;
+reg sensor_err;
 //-----------------------------------------------------------------------------
 
 always @(posedge clk) begin
@@ -155,6 +166,64 @@ assign ext_fault = (control_mode == MODE_PID) & sensor_err;
 //=============================================================================
 
 
+//=============================================================================
+// This is our primary PID loop.   
+//=============================================================================
+reg[1:0] psm_state;
+localparam PSM_INIT            = 0;
+localparam PSM_WAIT_PID_PERIOD = 1;
+localparam PSM_WAIT_PID_DONE   = 2;
+
+reg[31:0] pid_period_ctr;
+//-----------------------------------------------------------------------------
+always @(posedge clk) begin
+
+    // Counts down the PID period
+    if (pid_period_ctr) pid_period_ctr <= pid_period_ctr - 1;
+
+    // This will strobe high for a single cycle at a time
+    pid_start_stb <= 0;
+
+    if (resetn == 0) begin
+        pid_duty_cycle <= DUTY_CYCLE_MIDPOINT;
+        pid_resetn     <= 0;
+        psm_state      <= PSM_INIT;
+    end
+
+    else case (psm_state)
+        PSM_INIT:
+            begin
+                pid_resetn     <= 0;
+                pid_duty_cycle <= DUTY_CYCLE_MIDPOINT;
+                pid_period_ctr <= PID_PERIOD - 1;
+                psm_state      <= PSM_WAIT_PID_PERIOD;
+            end
+
+        PSM_WAIT_PID_PERIOD:
+            if (pid_period_ctr == 20)
+                pid_resetn <= 1;
+            else if (pid_period_ctr == 0) begin
+                pid_period_ctr <= PID_PERIOD - 1;
+                pid_start_stb  <= 1;
+                psm_state      <= PSM_WAIT_PID_DONE;
+            end
+
+        PSM_WAIT_PID_DONE:
+            if (pid_complete_stb) begin
+                pid_duty_cycle <= DUTY_CYCLE_MIDPOINT + (pid_result >>> FRAC_BITS);
+                psm_state      <= PSM_WAIT_PID_PERIOD;
+            end
+
+    endcase
+
+    // If we're not in PID mode or something goes awry, force the PID
+    // controller into reset
+    if (control_mode != MODE_PID || !tec_controlling) begin
+        psm_state <= PSM_INIT;
+    end
+    
+end
+//=============================================================================
 
 
 endmodule

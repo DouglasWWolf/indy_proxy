@@ -22,10 +22,10 @@ module tec_ctl # (parameter AW=8)
     input clk, resetn,
 
     // Internal temperatures of temperature sensors
-    input[7:0]  internal_temp_0, internal_temp_1,
+    input [7:0] internal_temp_0, internal_temp_1,
 
     // External temperatures of temperature sensors
-    input[9:0]  external_temp_0, external_temp_1,
+    input [9:0] external_temp_0, external_temp_1,
 
     // Error reporting from the temperature sensors
     input[1:0] sensor_err_0, sensor_err_1,
@@ -48,11 +48,23 @@ module tec_ctl # (parameter AW=8)
     // Manually controlled TEC PWM duty cycle
     output reg[11:0] manual_duty_cycle,
 
+    // When we're in PID mode, this is the duty-cycle output by the PID loop
+    input     [11:0] pid_duty_cycle,
+
     // 0 = Invalid, 1 = Use temp sensor 0, 2 = Use temp sensor 1, 3 = Average them
     output reg[1:0] sensor_select,
 
     // The TEC control mode: manual/PID/idle
     output reg[1:0] control_mode,
+
+    // Setpoint for the TEC controller, Q12.6
+    output reg signed [17:0] setpoint,
+
+    // PID constants for the TEC controller, Q12.6
+    output reg signed [17:0] kp, ki, kd,
+
+    // Min and max allowed duty-cycle, between -900 and +900
+    output reg signed [11:0] min_duty_cycle, max_duty_cycle,
 
 
     //================== This is an AXI4-Lite slave interface ==================
@@ -110,7 +122,7 @@ localparam REG_TS1_INT_C   = 1;
 
 /*
     @register Temp sensor 0: external temperature
-    @rdesc    In Q8.2 format
+    @rdesc    In signed Q8.2 format
     @rtype    RO    
 */
 localparam REG_TS0_EXT_C   = 2;
@@ -118,7 +130,7 @@ localparam REG_TS0_EXT_C   = 2;
 
 /*
     @register Temp sensor 1: external temperature
-    @rdesc    In Q8.2 format
+    @rdesc    In signed Q8.2 format
     @rtype    RO
 */
 localparam REG_TS1_EXT_C   = 3;
@@ -167,6 +179,13 @@ localparam REG_MODE = 8;
 */
 localparam REG_MANUAL_DUTY_CYCLE = 9;
 
+
+/*
+    @register TEC duty-cycle from PID loop
+    @rtype r/o
+*/
+localparam REG_PID_DUTY_CYCLE = 10;
+
 /*
     @register Temperature source for PID control
     @rdesc    0 = Invalid
@@ -174,7 +193,41 @@ localparam REG_MANUAL_DUTY_CYCLE = 9;
     @rdesc    2 = Use temperature sensor 1
     @rdesc    3 = Use the average of both sensors
 */
-localparam REG_TEMP_SOURCE = 10;
+localparam REG_TEMP_SOURCE = 11;
+
+
+/*
+    @register Target temperature of the TEC in Q12.6
+*/
+localparam REG_SETPOINT = 12;
+
+/*
+    @register P constant for TEC PID control in Q12.6
+*/
+localparam REG_KP = 13;
+
+/*
+    @register I constant for TEC PID control in Q12.6
+*/
+localparam REG_KI = 14;
+
+
+/*
+    @register D constant for TEC PID control in Q12.6
+*/
+localparam REG_KD = 15;
+
+
+/*
+    @register Minimum allowed duty cycle for the TEC, between 100 and 1000
+*/
+localparam REG_MIN_DUTY_CYCLE = 16;
+
+
+/*
+    @register Maximum allowed duty cycle for the TEC, between 1000 and 1900
+*/
+localparam REG_MAX_DUTY_CYCLE = 17;
 
 //==========================================================================
 
@@ -208,16 +261,20 @@ assign ashi_ridle = (ashi_read  == 0) && (ashi_read_state  == 0);
    
 // These are the valid values for ashi_rresp and ashi_wresp
 localparam OKAY   = 0;
-localparam SLVERR = 2;
+localparam SLVERR = 2; 
 localparam DECERR = 3;
 
 // This is how we report a broken sensor
 localparam BROKEN = 0;
 
+// A "neutral" duty-cycle for controlling the TEC
+localparam  DUTY_CYCLE_MIDPOINT = 12'sd1000;
+
 //==========================================================================
 // Compute temperatures in Celsius
 //==========================================================================
-reg[31:0] external_c[0:1], internal_c[0:1];
+reg signed [31:0] external_c[0:1];
+reg        [31:0] internal_c[0:1];
 always @(posedge clk) begin
     external_c[0] <= (external_temp_0) - (64 << 2); // Q8.2 format
     external_c[1] <= (external_temp_1) - (64 << 2); // Q8.2 formats
@@ -241,9 +298,15 @@ always @(posedge clk) begin
     if (resetn == 0) begin
         ashi_write_state  <= 0;
         tec_enable        <= 0;
-        manual_duty_cycle <= 1000;
-        sensor_select     <= 2;
+        manual_duty_cycle <= DUTY_CYCLE_MIDPOINT;
+        sensor_select     <= 3;
         control_mode      <= 1;
+        setpoint          <= 0;
+        kp                <= 0;
+        ki                <= 0;
+        kd                <= 0;
+        min_duty_cycle    <= 12'sd320  - DUTY_CYCLE_MIDPOINT;
+        max_duty_cycle    <= 12'sd1680 - DUTY_CYCLE_MIDPOINT;
     end
     
     // Otherwise, we're not in reset...
@@ -265,6 +328,12 @@ always @(posedge clk) begin
                     REG_MANUAL_DUTY_CYCLE: manual_duty_cycle      <= ashi_wdata;
                     REG_TEMP_SOURCE:       sensor_select          <= ashi_wdata;
                     REG_MODE:              control_mode           <= ashi_wdata;
+                    REG_MIN_DUTY_CYCLE:    min_duty_cycle         <= ashi_wdata - DUTY_CYCLE_MIDPOINT;           
+                    REG_MAX_DUTY_CYCLE:    max_duty_cycle         <= ashi_wdata - DUTY_CYCLE_MIDPOINT;       
+                    REG_SETPOINT:          setpoint               <= ashi_wdata;
+                    REG_KP:                kp                     <= ashi_wdata;
+                    REG_KI:                ki                     <= ashi_wdata;
+                    REG_KD:                kd                     <= ashi_wdata;    
 
                     // Writes to any other register are a decode-error
                     default: ashi_wresp <= DECERR;
@@ -308,8 +377,16 @@ always @(posedge clk) begin
             REG_TS1_ERROR:         ashi_rdata <= sensor_err_1;
             REG_ENABLE:            ashi_rdata <= tec_enable;
             REG_MANUAL_DUTY_CYCLE: ashi_rdata <= manual_duty_cycle;
+            REG_PID_DUTY_CYCLE:    ashi_rdata <= pid_duty_cycle;
             REG_TEMP_SOURCE:       ashi_rdata <= sensor_select;
             REG_MODE:              ashi_rdata <= control_mode;
+            REG_MIN_DUTY_CYCLE:    ashi_rdata <= min_duty_cycle + DUTY_CYCLE_MIDPOINT;
+            REG_MAX_DUTY_CYCLE:    ashi_rdata <= max_duty_cycle + DUTY_CYCLE_MIDPOINT;
+            REG_SETPOINT:          ashi_rdata <= setpoint;
+            REG_KP:                ashi_rdata <= kp;
+            REG_KI:                ashi_rdata <= ki;
+            REG_KD:                ashi_rdata <= kd;    
+
             REG_STATUS:            ashi_rdata <= {
                                                    ~tec_power,
                                                    oc_fault,

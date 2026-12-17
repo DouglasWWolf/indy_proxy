@@ -1,0 +1,100 @@
+# Bring in our register definitions
+source bash_registers fpga_reg.h
+
+# A fancy interface to pcireg that understands register names
+axi()
+{
+    local addr=$(($1))
+
+    if [[ ! "$1" =~ ^[0] ]] && [ $addr -eq 0 ]; then
+        echo ">>>> UNKNOWN FPGA REGISTER $1 <<<<"
+        return 1
+    fi
+
+    pcireg $addr $2 $3 $4
+}
+
+
+
+# A fancy interface to pcireg that understands register names
+get()
+{
+    local addr=$(($1))
+
+    if [[ ! "$1" =~ ^[0] ]] && [ $addr -eq 0 ]; then
+        echo ">>>> UNKNOWN FPGA REGISTER $1 <<<<"
+        return 1
+    fi
+
+    pcireg -dec $addr $2 $3 $4
+}
+
+#
+# This converts a floating point string to a Q12.6 integer      
+#
+to_q12_6()
+{
+    local val="$1"
+    local sign=1
+    local int_part frac_part frac_scaled
+
+    # Handle leading sign
+    if [[ $val == -* ]]; then
+        sign=-1
+        val="${val#-}"
+    elif [[ $val == +* ]]; then
+        val="${val#+}"
+    fi
+
+    # Split integer and fractional parts
+    if [[ $val == *.* ]]; then
+        int_part="${val%%.*}"
+        frac_part="${val#*.}"
+    else
+        int_part="$val"
+        frac_part=""
+    fi
+
+    # Default empty integer part (e.g., ".5") to 0
+    int_part="${int_part:-0}"
+
+    # Pad/truncate fractional part to 9 digits for safe, exact 64-bit rounding
+    frac_part="${frac_part}000000000"
+    frac_part="${frac_part:0:9}"
+
+    # Scale by 64 (2^6) and round half away from zero
+    frac_scaled=$(( (10#$frac_part * 64 + 500000000) / 1000000000 ))
+
+    echo $(( sign * (10#$int_part * 64 + frac_scaled) ))
+}
+
+# Determine what temperature to heat to
+setpoint=35.00
+test ! -z $1 && setpoint=$
+
+# Disable the TEC
+axi TEC_ENABLE 0
+
+# Clear any errors from the temperature sensors
+axi TEC_TS0_ERROR 3
+axi TEC_TS1_ERROR 3
+
+axi TEC_SETPOINT $(to_q12_6 $setpoint) 
+axi TEC_KP       $(to_q12_6 512.0000)
+axi TEC_KI       $(to_q12_6 1.312500)
+axi TEC_KD       $(to_q12_6 0.375000)
+
+# Enable the TEC and place it in PID mode
+axi TEC_ENABLE 0
+axi TEC_ENABLE 1
+axi TEC_MODE   2
+
+# Monitor temperature and duty-cycle
+while :; do
+    raw_temp=$(get TEC_TS0_EXT_C)
+    itemp=$((raw_temp >> 2));
+    ftemp=$(((raw_temp & 3) * 25))
+    dc=$(get TEC_PID_DUTY_CYCLE)
+    printf "%4u.%02u   %4u\n" $itemp $ftemp $dc
+    sleep .1
+done

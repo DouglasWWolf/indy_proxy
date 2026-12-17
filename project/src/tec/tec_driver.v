@@ -18,7 +18,7 @@
 */
 
 
-module tec # (parameter FREQ_HZ=200000000, PWM_FREQ = 100000)
+module tec_driver # (parameter FREQ_HZ=200000000, PWM_FREQ = 100000)
 (
     input clk, resetn,
 

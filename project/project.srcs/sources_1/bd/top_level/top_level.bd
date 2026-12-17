@@ -89,9 +89,10 @@
             "axi_iic": ""
           },
           "tec_ctl": "",
-          "tec": "",
           "xpm_cdc_reset": "",
-          "tec_controller": ""
+          "tec_controller": "",
+          "tec_driver": "",
+          "pid": ""
         },
         "axi_revision": ""
       },
@@ -12071,6 +12072,11 @@
                     "left": "11",
                     "right": "0"
                   },
+                  "pid_duty_cycle": {
+                    "direction": "I",
+                    "left": "11",
+                    "right": "0"
+                  },
                   "sensor_select": {
                     "direction": "O",
                     "left": "1",
@@ -12080,18 +12086,183 @@
                     "direction": "O",
                     "left": "1",
                     "right": "0"
+                  },
+                  "setpoint": {
+                    "direction": "O",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "kp": {
+                    "direction": "O",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "ki": {
+                    "direction": "O",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "kd": {
+                    "direction": "O",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "min_duty_cycle": {
+                    "direction": "O",
+                    "left": "11",
+                    "right": "0"
+                  },
+                  "max_duty_cycle": {
+                    "direction": "O",
+                    "left": "11",
+                    "right": "0"
                   }
                 }
               },
-              "tec": {
-                "vlnv": "xilinx.com:module_ref:tec:1.0",
+              "xpm_cdc_reset": {
+                "vlnv": "xilinx.com:ip:xpm_cdc_gen:1.0",
+                "ip_revision": "4",
+                "xci_name": "top_level_xpm_cdc_gen_0_1",
+                "xci_path": "ip/top_level_xpm_cdc_gen_0_1/top_level_xpm_cdc_gen_0_1.xci",
+                "inst_hier_path": "misc/TEC/xpm_cdc_reset",
+                "parameters": {
+                  "CDC_TYPE": {
+                    "value": "xpm_cdc_async_rst"
+                  }
+                }
+              },
+              "tec_controller": {
+                "vlnv": "xilinx.com:module_ref:tec_controller:1.0",
                 "ip_revision": "1",
-                "xci_name": "top_level_tec_0_0",
-                "xci_path": "ip/top_level_tec_0_0/top_level_tec_0_0.xci",
-                "inst_hier_path": "misc/TEC/tec",
+                "xci_name": "top_level_tec_controller_0_0",
+                "xci_path": "ip/top_level_tec_controller_0_0/top_level_tec_controller_0_0.xci",
+                "inst_hier_path": "misc/TEC/tec_controller",
                 "reference_info": {
                   "ref_type": "hdl",
-                  "ref_name": "tec",
+                  "ref_name": "tec_controller",
+                  "boundary_crc": "0x0"
+                },
+                "ports": {
+                  "clk": {
+                    "type": "clk",
+                    "direction": "I",
+                    "parameters": {
+                      "ASSOCIATED_RESET": {
+                        "value": "resetn:pid_resetn",
+                        "value_src": "constant"
+                      },
+                      "FREQ_HZ": {
+                        "value": "200000000",
+                        "value_src": "ip_prop"
+                      },
+                      "PHASE": {
+                        "value": "0.0",
+                        "value_src": "ip_prop"
+                      },
+                      "CLK_DOMAIN": {
+                        "value": "top_level_clk_wiz_0_0_clk192",
+                        "value_src": "ip_prop"
+                      }
+                    }
+                  },
+                  "resetn": {
+                    "type": "rst",
+                    "direction": "I",
+                    "parameters": {
+                      "POLARITY": {
+                        "value": "ACTIVE_LOW",
+                        "value_src": "constant"
+                      }
+                    }
+                  },
+                  "tec_controlling": {
+                    "direction": "I"
+                  },
+                  "control_mode": {
+                    "direction": "I",
+                    "left": "1",
+                    "right": "0"
+                  },
+                  "manual_duty_cycle": {
+                    "direction": "I",
+                    "left": "11",
+                    "right": "0"
+                  },
+                  "sensor_temp": {
+                    "direction": "O",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "pid_start_stb": {
+                    "direction": "O"
+                  },
+                  "pid_complete_stb": {
+                    "direction": "I"
+                  },
+                  "pid_result": {
+                    "direction": "I",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "pid_resetn": {
+                    "type": "rst",
+                    "direction": "O",
+                    "parameters": {
+                      "POLARITY": {
+                        "value": "ACTIVE_LOW",
+                        "value_src": "constant"
+                      }
+                    }
+                  },
+                  "pid_duty_cycle": {
+                    "direction": "O",
+                    "left": "11",
+                    "right": "0"
+                  },
+                  "sensor_select": {
+                    "direction": "I",
+                    "left": "1",
+                    "right": "0"
+                  },
+                  "external_temp_0": {
+                    "direction": "I",
+                    "left": "9",
+                    "right": "0"
+                  },
+                  "external_temp_1": {
+                    "direction": "I",
+                    "left": "9",
+                    "right": "0"
+                  },
+                  "external_err_0": {
+                    "direction": "I",
+                    "left": "1",
+                    "right": "0"
+                  },
+                  "external_err_1": {
+                    "direction": "I",
+                    "left": "1",
+                    "right": "0"
+                  },
+                  "ext_fault": {
+                    "direction": "O"
+                  },
+                  "clamped_duty_cycle": {
+                    "direction": "O",
+                    "left": "11",
+                    "right": "0"
+                  }
+                }
+              },
+              "tec_driver": {
+                "vlnv": "xilinx.com:module_ref:tec_driver:1.0",
+                "ip_revision": "1",
+                "xci_name": "top_level_tec_driver_0_0",
+                "xci_path": "ip/top_level_tec_driver_0_0/top_level_tec_driver_0_0.xci",
+                "inst_hier_path": "misc/TEC/tec_driver",
+                "reference_info": {
+                  "ref_type": "hdl",
+                  "ref_name": "tec_driver",
                   "boundary_crc": "0x0"
                 },
                 "ports": {
@@ -12164,27 +12335,15 @@
                   }
                 }
               },
-              "xpm_cdc_reset": {
-                "vlnv": "xilinx.com:ip:xpm_cdc_gen:1.0",
-                "ip_revision": "4",
-                "xci_name": "top_level_xpm_cdc_gen_0_1",
-                "xci_path": "ip/top_level_xpm_cdc_gen_0_1/top_level_xpm_cdc_gen_0_1.xci",
-                "inst_hier_path": "misc/TEC/xpm_cdc_reset",
-                "parameters": {
-                  "CDC_TYPE": {
-                    "value": "xpm_cdc_async_rst"
-                  }
-                }
-              },
-              "tec_controller": {
-                "vlnv": "xilinx.com:module_ref:tec_controller:1.0",
+              "pid": {
+                "vlnv": "xilinx.com:module_ref:pid:1.0",
                 "ip_revision": "1",
-                "xci_name": "top_level_tec_controller_0_0",
-                "xci_path": "ip/top_level_tec_controller_0_0/top_level_tec_controller_0_0.xci",
-                "inst_hier_path": "misc/TEC/tec_controller",
+                "xci_name": "top_level_pid_0_0",
+                "xci_path": "ip/top_level_pid_0_0/top_level_pid_0_0.xci",
+                "inst_hier_path": "misc/TEC/pid",
                 "reference_info": {
                   "ref_type": "hdl",
-                  "ref_name": "tec_controller",
+                  "ref_name": "pid",
                   "boundary_crc": "0x0"
                 },
                 "ports": {
@@ -12220,51 +12379,54 @@
                       }
                     }
                   },
-                  "tec_controlling": {
+                  "start_stb": {
                     "direction": "I"
                   },
-                  "control_mode": {
+                  "setpoint": {
                     "direction": "I",
-                    "left": "1",
+                    "left": "17",
                     "right": "0"
                   },
-                  "manual_duty_cycle": {
+                  "measured": {
+                    "direction": "I",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "kp": {
+                    "direction": "I",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "ki": {
+                    "direction": "I",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "kd": {
+                    "direction": "I",
+                    "left": "17",
+                    "right": "0"
+                  },
+                  "out_max": {
                     "direction": "I",
                     "left": "11",
                     "right": "0"
                   },
-                  "sensor_select": {
+                  "out_min": {
                     "direction": "I",
-                    "left": "1",
+                    "left": "11",
                     "right": "0"
                   },
-                  "external_temp_0": {
-                    "direction": "I",
-                    "left": "9",
+                  "u_out": {
+                    "direction": "O",
+                    "left": "17",
                     "right": "0"
                   },
-                  "external_temp_1": {
-                    "direction": "I",
-                    "left": "9",
-                    "right": "0"
-                  },
-                  "external_err_0": {
-                    "direction": "I",
-                    "left": "1",
-                    "right": "0"
-                  },
-                  "external_err_1": {
-                    "direction": "I",
-                    "left": "1",
-                    "right": "0"
-                  },
-                  "ext_fault": {
+                  "out_valid_stb": {
                     "direction": "O"
                   },
-                  "clamped_duty_cycle": {
-                    "direction": "O",
-                    "left": "11",
-                    "right": "0"
+                  "busy": {
+                    "direction": "O"
                   }
                 }
               }
@@ -12296,8 +12458,9 @@
                   "nct72d_0/clk",
                   "nct72d_1/clk",
                   "xpm_cdc_reset/dest_clk",
+                  "tec_driver/clk",
+                  "pid/clk",
                   "tec_ctl/clk",
-                  "tec/clk",
                   "tec_controller/clk"
                 ]
               },
@@ -12341,13 +12504,25 @@
                   "tec_ctl/internal_temp_1"
                 ]
               },
+              "pid_0_out_valid_stb": {
+                "ports": [
+                  "pid/out_valid_stb",
+                  "tec_controller/pid_complete_stb"
+                ]
+              },
+              "pid_0_u_out": {
+                "ports": [
+                  "pid/u_out",
+                  "tec_controller/pid_result"
+                ]
+              },
               "resetn_1": {
                 "ports": [
                   "xpm_cdc_reset/dest_arst",
                   "nct72d_0/resetn",
                   "nct72d_1/resetn",
+                  "tec_driver/resetn",
                   "tec_ctl/resetn",
-                  "tec/resetn",
                   "tec_controller/resetn"
                 ]
               },
@@ -12360,19 +12535,37 @@
               "tec_controller_clamped_duty_cycle": {
                 "ports": [
                   "tec_controller/clamped_duty_cycle",
-                  "tec/duty_cycle"
+                  "tec_driver/duty_cycle"
                 ]
               },
               "tec_controller_ext_fault": {
                 "ports": [
                   "tec_controller/ext_fault",
-                  "tec/ext_fault"
+                  "tec_driver/ext_fault"
                 ]
               },
-              "tec_controlling": {
+              "tec_controller_pid_duty_cycle": {
                 "ports": [
-                  "tec/controlling",
-                  "tec_controller/tec_controlling"
+                  "tec_controller/pid_duty_cycle",
+                  "tec_ctl/pid_duty_cycle"
+                ]
+              },
+              "tec_controller_pid_resetn": {
+                "ports": [
+                  "tec_controller/pid_resetn",
+                  "pid/resetn"
+                ]
+              },
+              "tec_controller_pid_start_stb": {
+                "ports": [
+                  "tec_controller/pid_start_stb",
+                  "pid/start_stb"
+                ]
+              },
+              "tec_controller_sensor_temp": {
+                "ports": [
+                  "tec_controller/sensor_temp",
+                  "pid/measured"
                 ]
               },
               "tec_ctl_clear_sensor_err_stb_0": {
@@ -12393,16 +12586,46 @@
                   "tec_controller/control_mode"
                 ]
               },
+              "tec_ctl_kd": {
+                "ports": [
+                  "tec_ctl/kd",
+                  "pid/kd"
+                ]
+              },
+              "tec_ctl_ki": {
+                "ports": [
+                  "tec_ctl/ki",
+                  "pid/ki"
+                ]
+              },
+              "tec_ctl_kp": {
+                "ports": [
+                  "tec_ctl/kp",
+                  "pid/kp"
+                ]
+              },
               "tec_ctl_manual_duty_cycle": {
                 "ports": [
                   "tec_ctl/manual_duty_cycle",
                   "tec_controller/manual_duty_cycle"
                 ]
               },
+              "tec_ctl_max_duty_cycle": {
+                "ports": [
+                  "tec_ctl/max_duty_cycle",
+                  "pid/out_max"
+                ]
+              },
+              "tec_ctl_min_duty_cycle": {
+                "ports": [
+                  "tec_ctl/min_duty_cycle",
+                  "pid/out_min"
+                ]
+              },
               "tec_ctl_oc_clear_stb": {
                 "ports": [
                   "tec_ctl/oc_clear_stb",
-                  "tec/oc_clear_stb"
+                  "tec_driver/oc_clear_stb"
                 ]
               },
               "tec_ctl_sensor_select": {
@@ -12411,9 +12634,15 @@
                   "tec_controller/sensor_select"
                 ]
               },
+              "tec_ctl_setpoint": {
+                "ports": [
+                  "tec_ctl/setpoint",
+                  "pid/setpoint"
+                ]
+              },
               "tec_ctl_tec_enable": {
                 "ports": [
-                  "tec/tec_enable",
+                  "tec_driver/tec_enable",
                   "tec_en",
                   "tec_ctl/tec_power"
                 ]
@@ -12421,37 +12650,43 @@
               "tec_ctl_tec_enable1": {
                 "ports": [
                   "tec_ctl/tec_enable",
-                  "tec/power_en"
+                  "tec_driver/power_en"
+                ]
+              },
+              "tec_driver_0_controlling": {
+                "ports": [
+                  "tec_driver/controlling",
+                  "tec_controller/tec_controlling"
+                ]
+              },
+              "tec_driver_0_oc_fault": {
+                "ports": [
+                  "tec_driver/oc_fault",
+                  "tec_ctl/oc_fault"
+                ]
+              },
+              "tec_driver_0_oc_latched": {
+                "ports": [
+                  "tec_driver/oc_latched",
+                  "tec_ctl/oc_latched"
+                ]
+              },
+              "tec_driver_0_pwm_a": {
+                "ports": [
+                  "tec_driver/pwm_a",
+                  "pwm_a"
+                ]
+              },
+              "tec_driver_0_pwm_b": {
+                "ports": [
+                  "tec_driver/pwm_b",
+                  "pwm_b"
                 ]
               },
               "tec_oc_1": {
                 "ports": [
                   "tec_oc",
-                  "tec/async_oc"
-                ]
-              },
-              "tec_oc_fault": {
-                "ports": [
-                  "tec/oc_fault",
-                  "tec_ctl/oc_fault"
-                ]
-              },
-              "tec_oc_latched": {
-                "ports": [
-                  "tec/oc_latched",
-                  "tec_ctl/oc_latched"
-                ]
-              },
-              "tec_pwm_a": {
-                "ports": [
-                  "tec/pwm_a",
-                  "pwm_a"
-                ]
-              },
-              "tec_pwm_b": {
-                "ports": [
-                  "tec/pwm_b",
-                  "pwm_b"
+                  "tec_driver/async_oc"
                 ]
               }
             }

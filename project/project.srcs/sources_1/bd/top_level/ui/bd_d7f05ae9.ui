@@ -7,51 +7,59 @@
    "No Loops_ExpandedHierarchyInLayout":"",
    "No Loops_Layout":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0 TLS
 #  -string -flagsOSRD
-preplace port NCT72D_0 -pg 1 -lvl 4 -x 1460 -y 60 -defaultsOSRD
-preplace port NCT72D_1 -pg 1 -lvl 4 -x 1460 -y 250 -defaultsOSRD
-preplace port S_AXI -pg 1 -lvl 0 -x -220 -y 840 -defaultsOSRD
-preplace port port-id_clk -pg 1 -lvl 0 -x -220 -y 900 -defaultsOSRD
-preplace port port-id_resetn -pg 1 -lvl 0 -x -220 -y 920 -defaultsOSRD
-preplace port port-id_pwm_a -pg 1 -lvl 4 -x 1460 -y 540 -defaultsOSRD
-preplace port port-id_pwm_b -pg 1 -lvl 4 -x 1460 -y 560 -defaultsOSRD
-preplace port port-id_tec_en -pg 1 -lvl 4 -x 1460 -y 520 -defaultsOSRD
-preplace port port-id_tec_oc -pg 1 -lvl 4 -x 1460 -y 440 -defaultsOSRD -right
-preplace inst nct72d_0 -pg 1 -lvl 3 -x 750 -y 40 -swap {0 1 2 3 4 5 6 12 11 9 7 10 8} -defaultsOSRD -pinDir IIC right -pinY IIC 20R -pinDir clk left -pinY clk 120L -pinDir resetn left -pinY resetn 100L -pinBusDir error left -pinBusY error 60L -pinBusDir internal_temp left -pinBusY internal_temp 20L -pinBusDir external_temp left -pinBusY external_temp 80L -pinBusDir clear_error_stb left -pinBusY clear_error_stb 40L
-preplace inst nct72d_1 -pg 1 -lvl 3 -x 750 -y 230 -swap {0 1 2 3 4 5 6 12 11 9 7 10 8} -defaultsOSRD -pinDir IIC right -pinY IIC 20R -pinDir clk left -pinY clk 120L -pinDir resetn left -pinY resetn 100L -pinBusDir error left -pinBusY error 60L -pinBusDir internal_temp left -pinBusY internal_temp 20L -pinBusDir external_temp left -pinBusY external_temp 80L -pinBusDir clear_error_stb left -pinBusY clear_error_stb 40L
-preplace inst tec_ctl -pg 1 -lvl 2 -x 190 -y 40 -swap {0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 21 20 22 24 27 29 26 28 23 25 32 36 34 31 33 35 30} -defaultsOSRD -pinDir S_AXI left -pinY S_AXI 800L -pinDir clk left -pinY clk 900L -pinDir resetn left -pinY resetn 880L -pinBusDir internal_temp_0 right -pinBusY internal_temp_0 20R -pinBusDir internal_temp_1 right -pinBusY internal_temp_1 60R -pinBusDir external_temp_0 right -pinBusY external_temp_0 230R -pinBusDir external_temp_1 right -pinBusY external_temp_1 270R -pinBusDir sensor_err_0 right -pinBusY sensor_err_0 210R -pinBusDir sensor_err_1 right -pinBusY sensor_err_1 250R -pinBusDir clear_sensor_err_stb_0 right -pinBusY clear_sensor_err_stb_0 40R -pinBusDir clear_sensor_err_stb_1 right -pinBusY clear_sensor_err_stb_1 80R -pinDir tec_enable right -pinY tec_enable 420R -pinDir oc_fault right -pinY oc_fault 900R -pinDir oc_latched right -pinY oc_latched 460R -pinDir tec_power right -pinY tec_power 400R -pinDir oc_clear_stb right -pinY oc_clear_stb 440R -pinBusDir manual_duty_cycle right -pinBusY manual_duty_cycle 480R -pinBusDir sensor_select right -pinBusY sensor_select 290R
-preplace inst tec -pg 1 -lvl 3 -x 750 -y 790 -swap {7 6 9 3 0 2 1 5 8 4 10 11 12} -defaultsOSRD -pinDir clk left -pinY clk 140L -pinDir resetn left -pinY resetn 120L -pinDir power_en left -pinY power_en 160L -pinDir async_oc right -pinY async_oc 20R -pinDir ext_fault left -pinY ext_fault 20L -pinDir oc_latched left -pinY oc_latched 60L -pinDir oc_clear_stb left -pinY oc_clear_stb 40L -pinDir oc_fault left -pinY oc_fault 100L -pinDir tec_enable right -pinY tec_enable 40R -pinBusDir duty_cycle left -pinBusY duty_cycle 80L -pinDir pwm_a right -pinY pwm_a 60R -pinDir pwm_b right -pinY pwm_b 80R -pinDir controlling right -pinY controlling 100R
-preplace inst xpm_cdc_reset -pg 1 -lvl 1 -x -100 -y 880 -defaultsOSRD -pinDir dest_clk left -pinY dest_clk 20L -pinDir dest_arst right -pinY dest_arst 40R -pinDir src_arst left -pinY src_arst 40L
-preplace inst tec_controller -pg 1 -lvl 3 -x 750 -y 460 -swap {9 8 0 6 7 5 2 4 1 3 10} -defaultsOSRD -pinDir clk left -pinY clk 200L -pinDir resetn left -pinY resetn 180L -pinDir tec_controlling left -pinY tec_controlling 20L -pinBusDir mode left -pinBusY mode 140L -pinBusDir manual_duty_cycle left -pinBusY manual_duty_cycle 160L -pinBusDir sensor_select left -pinBusY sensor_select 120L -pinBusDir external_temp_0 left -pinBusY external_temp_0 60L -pinBusDir external_temp_1 left -pinBusY external_temp_1 100L -pinBusDir external_err_0 left -pinBusY external_err_0 40L -pinBusDir external_err_1 left -pinBusY external_err_1 80L -pinDir ext_fault left -pinY ext_fault 220L
-preplace netloc clk_1 1 0 3 -200 980 20 1020 520
-preplace netloc nct72d_0_error 1 2 1 580 100n
-preplace netloc nct72d_0_external_temp 1 2 1 600 120n
-preplace netloc nct72d_0_internal_temp 1 2 1 N 60
-preplace netloc nct72d_1_error 1 2 1 560 290n
-preplace netloc nct72d_1_external_temp 1 2 1 540 310n
-preplace netloc nct72d_1_internal_temp 1 2 1 560 100n
-preplace netloc resetn_1 1 1 2 0 1000 500
-preplace netloc resetn_2 1 0 1 N 920
-preplace netloc tec_ctl_clear_sensor_err_stb_0 1 2 1 N 80
-preplace netloc tec_ctl_clear_sensor_err_stb_1 1 2 1 540 120n
-preplace netloc tec_ctl_manual_duty_cycle 1 2 1 360 520n
-preplace netloc tec_ctl_oc_clear_stb 1 2 1 420 480n
-preplace netloc tec_ctl_tec_enable 1 2 2 440 740 920
-preplace netloc tec_ctl_tec_enable1 1 2 1 400 460n
-preplace netloc tec_oc_1 1 3 1 900J 440n
-preplace netloc tec_oc_fault 1 2 1 360J 890n
-preplace netloc tec_oc_latched 1 2 1 380J 500n
-preplace netloc tec_pwm_a 1 3 1 940J 540n
-preplace netloc tec_pwm_b 1 3 1 960J 560n
-preplace netloc tec_controller_ext_fault 1 2 1 600 680n
-preplace netloc tec_ctl_sensor_select 1 2 1 460 330n
-preplace netloc S_AXI_1 1 0 2 NJ 840 N
-preplace netloc axi_iic_0_IIC 1 3 1 NJ 60
-preplace netloc nct72d_1_IIC 1 3 1 NJ 250
-levelinfo -pg 1 -220 -100 190 750 1460
-pagesize -pg 1 -db -bbox -sgen -320 0 1590 1030
+preplace port NCT72D_0 -pg 1 -lvl 4 -x 1380 -y 60 -defaultsOSRD
+preplace port NCT72D_1 -pg 1 -lvl 4 -x 1380 -y 250 -defaultsOSRD
+preplace port S_AXI -pg 1 -lvl 0 -x -40 -y 740 -defaultsOSRD
+preplace port port-id_clk -pg 1 -lvl 0 -x -40 -y 800 -defaultsOSRD
+preplace port port-id_resetn -pg 1 -lvl 0 -x -40 -y 820 -defaultsOSRD
+preplace port port-id_pwm_a -pg 1 -lvl 4 -x 1380 -y 1460 -defaultsOSRD
+preplace port port-id_pwm_b -pg 1 -lvl 4 -x 1380 -y 1480 -defaultsOSRD
+preplace port port-id_tec_en -pg 1 -lvl 4 -x 1380 -y 880 -defaultsOSRD
+preplace port port-id_tec_oc -pg 1 -lvl 4 -x 1380 -y 1440 -defaultsOSRD -right
+preplace inst nct72d_0 -pg 1 -lvl 3 -x 1060 -y 20 -swap {0 1 2 3 4 5 6 12 11 10 7 9 8} -defaultsOSRD -pinDir IIC right -pinY IIC 20R -pinDir clk left -pinY clk 120L -pinDir resetn left -pinY resetn 100L -pinBusDir error left -pinBusY error 80L -pinBusDir internal_temp left -pinBusY internal_temp 20L -pinBusDir external_temp left -pinBusY external_temp 60L -pinBusDir clear_error_stb left -pinBusY clear_error_stb 40L
+preplace inst nct72d_1 -pg 1 -lvl 3 -x 1060 -y 210 -swap {0 1 2 3 4 5 6 12 11 9 7 10 8} -defaultsOSRD -pinDir IIC right -pinY IIC 20R -pinDir clk left -pinY clk 120L -pinDir resetn left -pinY resetn 100L -pinBusDir error left -pinBusY error 60L -pinBusDir internal_temp left -pinBusY internal_temp 20L -pinBusDir external_temp left -pinBusY external_temp 80L -pinBusDir clear_error_stb left -pinBusY clear_error_stb 40L
+preplace inst tec_ctl -pg 1 -lvl 2 -x 410 -y 40 -swap {0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 36 20 22 24 25 31 27 30 23 26 41 42 44 40 43 39 21 38 37 28 29 32 33 34 35} -defaultsOSRD -pinDir S_AXI left -pinY S_AXI 700L -pinDir clk left -pinY clk 820L -pinDir resetn left -pinY resetn 780L -pinBusDir internal_temp_0 right -pinBusY internal_temp_0 20R -pinBusDir internal_temp_1 right -pinBusY internal_temp_1 60R -pinBusDir external_temp_0 right -pinBusY external_temp_0 210R -pinBusDir external_temp_1 right -pinBusY external_temp_1 330R -pinBusDir sensor_err_0 right -pinBusY sensor_err_0 250R -pinBusDir sensor_err_1 right -pinBusY sensor_err_1 310R -pinBusDir clear_sensor_err_stb_0 right -pinBusY clear_sensor_err_stb_0 40R -pinBusDir clear_sensor_err_stb_1 right -pinBusY clear_sensor_err_stb_1 230R -pinDir tec_enable right -pinY tec_enable 760R -pinDir oc_fault right -pinY oc_fault 780R -pinDir oc_latched right -pinY oc_latched 820R -pinDir tec_power right -pinY tec_power 680R -pinDir oc_clear_stb right -pinY oc_clear_stb 800R -pinBusDir manual_duty_cycle right -pinBusY manual_duty_cycle 520R -pinBusDir pid_duty_cycle left -pinBusY pid_duty_cycle 800L -pinBusDir sensor_select right -pinBusY sensor_select 500R -pinBusDir control_mode right -pinBusY control_mode 480R -pinBusDir setpoint right -pinBusY setpoint 270R -pinBusDir kp right -pinBusY kp 290R -pinBusDir ki right -pinBusY ki 350R -pinBusDir kd right -pinBusY kd 370R -pinBusDir min_duty_cycle right -pinBusY min_duty_cycle 390R -pinBusDir max_duty_cycle right -pinBusY max_duty_cycle 410R
+preplace inst xpm_cdc_reset -pg 1 -lvl 1 -x 80 -y 780 -defaultsOSRD -pinDir dest_clk left -pinY dest_clk 20L -pinDir dest_arst right -pinY dest_arst 40R -pinDir src_arst left -pinY src_arst 40L
+preplace inst tec_controller -pg 1 -lvl 3 -x 1060 -y 400 -swap {12 4 13 6 11 5 14 16 17 15 7 9 0 3 1 2 8 10} -defaultsOSRD -pinDir clk left -pinY clk 180L -pinDir resetn left -pinY resetn 100L -pinDir tec_controlling left -pinY tec_controlling 200L -pinBusDir control_mode left -pinBusY control_mode 120L -pinBusDir manual_duty_cycle left -pinBusY manual_duty_cycle 160L -pinBusDir sensor_temp right -pinBusY sensor_temp 20R -pinDir pid_start_stb left -pinY pid_start_stb 220L -pinDir pid_complete_stb right -pinY pid_complete_stb 100R -pinBusDir pid_result right -pinBusY pid_result 120R -pinDir pid_resetn left -pinY pid_resetn 240L -pinBusDir pid_duty_cycle right -pinBusY pid_duty_cycle 40R -pinBusDir sensor_select left -pinBusY sensor_select 140L -pinBusDir external_temp_0 left -pinBusY external_temp_0 20L -pinBusDir external_temp_1 left -pinBusY external_temp_1 80L -pinBusDir external_err_0 left -pinBusY external_err_0 40L -pinBusDir external_err_1 left -pinBusY external_err_1 60L -pinDir ext_fault right -pinY ext_fault 60R -pinBusDir clamped_duty_cycle right -pinBusY clamped_duty_cycle 80R
+preplace inst tec_driver -pg 1 -lvl 3 -x 1060 -y 1380 -swap {12 7 1 8 4 6 5 2 11 3 9 10 0} -defaultsOSRD -pinDir clk left -pinY clk 140L -pinDir resetn left -pinY resetn 120L -pinDir power_en left -pinY power_en 40L -pinDir async_oc right -pinY async_oc 60R -pinDir ext_fault right -pinY ext_fault 40R -pinDir oc_latched left -pinY oc_latched 100L -pinDir oc_clear_stb left -pinY oc_clear_stb 80L -pinDir oc_fault left -pinY oc_fault 60L -pinDir tec_enable right -pinY tec_enable 120R -pinBusDir duty_cycle right -pinBusY duty_cycle 20R -pinDir pwm_a right -pinY pwm_a 80R -pinDir pwm_b right -pinY pwm_b 100R -pinDir controlling left -pinY controlling 20L
+preplace inst pid_0 -pg 1 -lvl 3 -x 1060 -y 980 -swap {2 0 1 3 4 5 6 7 8 9 10 11 12} -defaultsOSRD -pinDir clk left -pinY clk 60L -pinDir resetn left -pinY resetn 20L -pinDir start_stb left -pinY start_stb 40L -pinBusDir setpoint left -pinBusY setpoint 80L -pinBusDir measured left -pinBusY measured 100L -pinBusDir kp left -pinBusY kp 120L -pinBusDir ki left -pinBusY ki 140L -pinBusDir kd left -pinBusY kd 160L -pinBusDir out_max left -pinBusY out_max 180L -pinBusDir out_min left -pinBusY out_min 200L -pinBusDir u_out right -pinBusY u_out 20R -pinDir out_valid_stb right -pinY out_valid_stb 40R -pinDir busy right -pinY busy 60R
+preplace netloc clk_1 1 0 3 -20 880 200 940 720
+preplace netloc nct72d_0_error 1 2 1 800 100n
+preplace netloc nct72d_0_external_temp 1 2 1 760 80n
+preplace netloc nct72d_0_internal_temp 1 2 1 620 40n
+preplace netloc nct72d_1_error 1 2 1 820 270n
+preplace netloc nct72d_1_external_temp 1 2 1 840 290n
+preplace netloc nct72d_1_internal_temp 1 2 1 740 100n
+preplace netloc resetn_1 1 1 2 180 920 700
+preplace netloc resetn_2 1 0 1 N 820
+preplace netloc tec_ctl_clear_sensor_err_stb_0 1 2 1 700 60n
+preplace netloc tec_ctl_clear_sensor_err_stb_1 1 2 1 780 250n
+preplace netloc tec_ctl_control_mode 1 2 1 N 520
+preplace netloc tec_ctl_manual_duty_cycle 1 2 1 N 560
+preplace netloc tec_ctl_sensor_select 1 2 1 N 540
+preplace netloc tec_ctl_tec_enable 1 2 2 N 720 1360
+preplace netloc tec_oc_1 1 3 1 N 1440
+preplace netloc tec_driver_0_pwm_a 1 3 1 N 1460
+preplace netloc tec_driver_0_pwm_b 1 3 1 N 1480
+preplace netloc tec_driver_0_controlling 1 2 1 760 600n
+preplace netloc tec_ctl_tec_enable1 1 2 1 680 800n
+preplace netloc tec_controller_clamped_duty_cycle 1 3 1 1320 480n
+preplace netloc tec_controller_ext_fault 1 3 1 1340 460n
+preplace netloc tec_driver_0_oc_latched 1 2 1 620J 860n
+preplace netloc tec_driver_0_oc_fault 1 2 1 660J 820n
+preplace netloc tec_ctl_oc_clear_stb 1 2 1 640 840n
+preplace netloc tec_controller_pid_resetn 1 2 1 840 640n
+preplace netloc pid_0_u_out 1 3 1 1280 520n
+preplace netloc pid_0_out_valid_stb 1 3 1 1300 500n
+preplace netloc tec_controller_pid_start_stb 1 2 1 800 620n
+preplace netloc S_AXI_1 1 0 2 NJ 740 N
+preplace netloc axi_iic_0_IIC 1 3 1 1280J 40n
+preplace netloc nct72d_1_IIC 1 3 1 1280J 230n
+levelinfo -pg 1 -40 80 410 1060 1380
+pagesize -pg 1 -db -bbox -sgen -140 -20 1510 1580
 ",
-   "No Loops_ScaleFactor":"0.814465",
-   "No Loops_TopLeft":"-344,2",
+   "No Loops_ScaleFactor":"0.60989",
+   "No Loops_TopLeft":"-572,3",
    "guistr":"# # String gsaved with Nlview 7.8.0 2024-04-26 e1825d835c VDI=44 GEI=38 GUI=JA:21.0 TLS
 #  -string -flagsOSRD
 levelinfo -pg 1 0 10
