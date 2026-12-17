@@ -120,6 +120,12 @@ set_property -dict {PACKAGE_PIN AP14  IOSTANDARD LVCMOS18} [get_ports OTP_ENAB];
   
 
 #
+# Resistence measurement switch
+#
+set_property -dict {PACKAGE_PIN A14  IOSTANDARD LVCMOS18} [get_ports RES_MEAS_SW];
+
+
+#
 #  This enables a level translator for SPI pins on the sensor-chip (active low)
 #
 set_property -dict {PACKAGE_PIN A4  IOSTANDARD LVCMOS18} [get_ports LVL_TRSL_OE_N];  # IO Bank 90

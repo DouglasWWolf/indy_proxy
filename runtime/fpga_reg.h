@@ -965,6 +965,54 @@
 
 
 //
+// Register:    UW_SWITCH_MASK
+// Size:        32-bits
+// Type:        Read/Write
+// Description: A 1 in any bit means that the corresponding switch is manually overridden
+//
+// Fields:
+//     NAME                           WID   POS TYPE RESET       DESCRIPTION
+//     liq_sw                         1       0 RW   0           liq_sw
+//     vpretop_sw                     1       1 RW   0           vpretop_sw
+//     vprebot_sw                     1       2 RW   0           vprebot_sw
+//     refp_sw                        1       3 RW   0           refp_sw
+//     refn_sw                        1       4 RW   0           refn_sw
+//     glb_pre_sw                     1       5 RW   0           glb_pre_sw
+//
+#define UW_SWITCH_MASK                                               0x0000000000001624ULL
+#define UW_SWITCH_MASK_liq_sw                                        0x0100000000001624ULL
+#define UW_SWITCH_MASK_vpretop_sw                                    0x0101000000001624ULL
+#define UW_SWITCH_MASK_vprebot_sw                                    0x0102000000001624ULL
+#define UW_SWITCH_MASK_refp_sw                                       0x0103000000001624ULL
+#define UW_SWITCH_MASK_refn_sw                                       0x0104000000001624ULL
+#define UW_SWITCH_MASK_glb_pre_sw                                    0x0105000000001624ULL
+
+
+//
+// Register:    UW_MANUAL_SWITCHES
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Override values for the switches
+//
+// Fields:
+//     NAME                           WID   POS TYPE RESET       DESCRIPTION
+//     liq_sw                         1       0 RW   0           liq_sw
+//     vpretop_sw                     1       1 RW   0           vpretop_sw
+//     vprebot_sw                     1       2 RW   0           vprebot_sw
+//     refp_sw                        1       3 RW   0           refp_sw
+//     refn_sw                        1       4 RW   0           refn_sw
+//     glb_pre_sw                     1       5 RW   0           glb_pre_sw
+//
+#define UW_MANUAL_SWITCHES                                           0x0000000000001628ULL
+#define UW_MANUAL_SWITCHES_liq_sw                                    0x0100000000001628ULL
+#define UW_MANUAL_SWITCHES_vpretop_sw                                0x0101000000001628ULL
+#define UW_MANUAL_SWITCHES_vprebot_sw                                0x0102000000001628ULL
+#define UW_MANUAL_SWITCHES_refp_sw                                   0x0103000000001628ULL
+#define UW_MANUAL_SWITCHES_refn_sw                                   0x0104000000001628ULL
+#define UW_MANUAL_SWITCHES_glb_pre_sw                                0x0105000000001628ULL
+
+
+//
 // Register:    UW_Q0_SUSPEND
 // Size:        32-bits
 // Type:        Read/Write
@@ -1165,6 +1213,15 @@
 // Description: Enable or disable the sensor module's OTP programming voltage
 //
 #define REG_OTP_ENABLE                                               0x0000000000001908ULL
+
+
+//
+// Register:    REG_RES_MEAS_SW
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Enable or disable the resistance measurment switch
+//
+#define REG_RES_MEAS_SW                                              0x000000000000190cULL
 
 
 //

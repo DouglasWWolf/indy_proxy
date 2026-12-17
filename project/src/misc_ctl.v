@@ -24,6 +24,9 @@ module misc_ctl # (parameter AW=8)
 
     // Controls sensor-module's OTP programming voltage
     output reg otp_enable,
+    
+    // Controls the "resistance measurement" switch
+    output reg res_meas_sw,
 
     //================== This is an AXI4-Lite slave interface ==================
         
@@ -76,6 +79,11 @@ localparam REG_PCB_FAN   = 1;
     @register Enable or disable the sensor module's OTP programming voltage
 */
 localparam REG_OTP_ENABLE = 2;
+
+/*
+    @register Enable or disable the resistance measurment switch
+*/
+localparam REG_RES_MEAS_SW = 3;
 //==========================================================================
 
 
@@ -121,6 +129,7 @@ always @(posedge clk) begin
     if (resetn == 0) begin
         ashi_write_state  <= 0;
         otp_enable        <= 0;
+        res_meas_sw       <= 0;
     end
     
     // Otherwise, we're not in reset...
@@ -135,7 +144,8 @@ always @(posedge clk) begin
                 // ashi_windex = index of register to be written
                 case (ashi_windx)
               
-                    REG_OTP_ENABLE: otp_enable <= ashi_wdata;
+                    REG_OTP_ENABLE:  otp_enable  <= ashi_wdata[0];
+                    REG_RES_MEAS_SW: res_meas_sw <= ashi_wdata[0];
 
                     // Writes to any other register are a decode-error
                     default: ashi_wresp <= DECERR;
@@ -170,9 +180,10 @@ always @(posedge clk) begin
         case (ashi_rindx)
             
             // Allow a read from any valid register                
-            REG_FPGA_FAN:   ashi_rdata <= fpga_fan_tach;
-            REG_PCB_FAN:    ashi_rdata <= pcb_fan_tach;
-            REG_OTP_ENABLE: ashi_rdata <= otp_enable;
+            REG_FPGA_FAN:    ashi_rdata <= fpga_fan_tach;
+            REG_PCB_FAN:     ashi_rdata <= pcb_fan_tach;
+            REG_OTP_ENABLE:  ashi_rdata <= otp_enable;
+            REG_RES_MEAS_SW: ashi_rdata <= res_meas_sw;
 
             // Reads of any other register are a decode-error
             default: ashi_rresp <= DECERR;

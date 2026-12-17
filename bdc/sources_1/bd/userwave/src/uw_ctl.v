@@ -38,11 +38,16 @@ module uw_ctl # (parameter AW=8)
     // Various commands that can be sent to the userwave engine
     output reg[ 2:0] ctl_command,
 
+    // Manual overrides for the DAC values
     output reg[ 3:0] dac_channel,
     input     [15:0] dac_value_rd,
     output reg[15:0] dac_value_wr,
     output reg       dac_write_stb,
     output reg[15:0] dac_mask,
+
+    // Manual overrides for the switches
+    output reg[5:0] switch_mask,
+    output reg[5:0] manual_switches,
 
     // A '1' here disconnects the sensor-chips NCAP capacitor
     output disable_ncap,
@@ -218,6 +223,30 @@ localparam REG_ENABLE_NCAP = 6;
 */
 localparam REG_TIMESTAMP_H = 7;
 localparam REG_TIMESTAMP_L = 8;
+
+
+/*
+    @register A 1 in any bit means that the corresponding switch is manually overridden
+    @field liq_sw     1 0 RW 0 liq_sw
+    @field vpretop_sw 1 1 RW 0 vpretop_sw
+    @field vprebot_sw 1 2 RW 0 vprebot_sw
+    @field refp_sw    1 3 RW 0 refp_sw
+    @field refn_sw    1 4 RW 0 refn_sw
+    @field glb_pre_sw 1 5 RW 0 glb_pre_sw                   
+*/
+localparam REG_SWITCH_MASK = 9;
+
+
+/*
+    @register Override values for the switches
+    @field liq_sw     1 0 RW 0 liq_sw         
+    @field vpretop_sw 1 1 RW 0 vpretop_sw    
+    @field vprebot_sw 1 2 RW 0 vprebot_sw      
+    @field refp_sw    1 3 RW 0 refp_sw           
+    @field refn_sw    1 4 RW 0 refn_sw                  
+    @field glb_pre_sw 1 5 RW 0 glb_pre_sw                   
+*/
+localparam REG_MANUAL_SWITCHES = 10;
 
 /*
     @register Suspend userwave input queue 0, holding it in reset
@@ -423,6 +452,9 @@ always @(posedge clk) begin
 
         liqi_max_samples    <= 8192;
         liqi_sample_period  <= 2;
+
+        switch_mask         <= 0;
+        manual_switches     <= 0;
     end
 
     // Otherwise, we're not in reset...
@@ -466,6 +498,8 @@ always @(posedge clk) begin
                     REG_LIQI_SAMPLE_PERIOD: liqi_sample_period <= ashi_wdata;
                     REG_LIQI_FIFO_OVR:      liqi_clear_ovr_stb <= ashi_wdata[0];
 
+                    REG_SWITCH_MASK:        switch_mask        <= ashi_wdata;
+                    REG_MANUAL_SWITCHES:    manual_switches    <= ashi_wdata;
 
                     // Writes to any other register are a decode-error
                     default: ashi_wresp <= DECERR;
@@ -567,6 +601,8 @@ always @(posedge clk) begin
                     ashi_rdata <= 16'hFFFF;
                 end
 
+            REG_SWITCH_MASK:        ashi_rdata <= switch_mask;
+            REG_MANUAL_SWITCHES:    ashi_rdata <= manual_switches;
 
             // Reads of any other register are a decode-error
             default: ashi_rresp <= DECERR;

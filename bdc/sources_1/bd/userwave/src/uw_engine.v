@@ -39,9 +39,13 @@ module uw_engine
     input     [15:0] dac_value_wr,
     input     [15:0] dac_mask,
 
+    // Manual control of the switches
+    input     [5:0] switch_mask,
+    input     [5:0] manual_switches,
+
     // This is for debugging.  This strobes high in unison with the changing
     // of the output switches.  It only strobes high on "real" userwave
-    // commands, and not on the artifical "no-op" UWCs that this module 
+    // commands, and not on the artificial "no-op" UWCs that this module 
     // generates internally.
     output reg row_tick_stb,
 
@@ -76,17 +80,17 @@ module uw_engine
     output reg rs0, rs256,
 
     // When this is asserted, it is safe for other modules to update SMEM on
-    // the sensor-hip
+    // the sensor-chip
     output reg smem_access_enable,
 
-    // The is the meta-data timestamp.  Always 0 when the engine is halted.
+    // This is the meta-data timestamp.  Always 0 when the engine is halted.
     output reg[63:0] md_timestamp,
 
     // When this strobes high, a capture of LIQI data begins
     output reg liqi_capture_stb,
 
     //=========================================================================
-    // This the SPI bus to a pair of LTC-2656 DACs
+    // This is the SPI bus to a pair of LTC-2656 DACs
     //=========================================================================
     output spi_csld,
     output spi_sck,
@@ -223,8 +227,8 @@ wire        axis_in_tready;
 //-----------------------------------------------------------------------------
 assign axis_in_tdata   = q_select ? axis_in1_tdata  : axis_in0_tdata ;
 assign axis_in_tvalid  = q_select ? axis_in1_tvalid : axis_in0_tvalid;
-assign axis_in0_tready = (axis_in_tready & q_select == 0);
-assign axis_in1_tready = (axis_in_tready & q_select == 1);
+assign axis_in0_tready = (axis_in_tready && q_select == 0);
+assign axis_in1_tready = (axis_in_tready && q_select == 1);
 //-------------------------------------------------------------------------------
 wire   q_active[0:1];
 assign q_active[0] = q0_active;
@@ -398,7 +402,7 @@ wire row_pulse_rising = (prior_row_pulse == 0) & (row_pulse == 1);
 
 
 // We always have two userwave commands that we're processing.  We program
-// the DAC voltages from uwc[0] and set the state out of the output switches
+// the DAC voltages from uwc[0] and set the state of the output switches
 // from uwc[1]
 reg[511:0] uwc[0:1];
 
@@ -706,6 +710,17 @@ always @(posedge clk) begin
                
             end
     endcase
+
+    // Allow for manual overrides of the switches.  We intentionally aren't waiting
+    // for a tick to happen because switch_mask and manual_switches are only ever
+    // non-zero when there's no userwave running
+    if (switch_mask[0]) liq_sw     <= manual_switches[0];
+    if (switch_mask[1]) vpretop_sw <= manual_switches[1];
+    if (switch_mask[2]) vprebot_sw <= manual_switches[2];
+    if (switch_mask[3]) refp_sw    <= manual_switches[3];
+    if (switch_mask[4]) refn_sw    <= manual_switches[4];
+    if (switch_mask[5]) glb_pre_sw <= manual_switches[5];
+
 end
 
 // We're read to accept a new UWC only when we're not halted
