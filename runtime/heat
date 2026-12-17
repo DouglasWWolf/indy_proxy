@@ -70,7 +70,7 @@ to_q12_6()
 
 # Determine what temperature to heat to
 setpoint=35.00
-test ! -z $1 && setpoint=$
+test ! -z $1 && setpoint=$1
 
 # Disable the TEC
 axi TEC_ENABLE 0
