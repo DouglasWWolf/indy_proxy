@@ -249,6 +249,11 @@ localparam REG_SWITCH_MASK = 9;
 localparam REG_MANUAL_SWITCHES = 10;
 
 /*
+    @register If this is 1, sensor module is generating PA_SYNC
+*/
+localparam REG_PA_SYNC_ALIVE = 11;
+
+/*
     @register Suspend userwave input queue 0, holding it in reset
     @rdesc    0 = Not suspended, 1 = suspended.
     @rdesc    A queue should be in the suspended state while
@@ -550,6 +555,7 @@ always @(posedge clk) begin
         // ashi_rindex = index of register to be read
         case (ashi_rindx)
 
+            REG_PA_SYNC_ALIVE:      ashi_rdata <= pa_sync_alive;
             REG_CTL_COMMAND:        ashi_rdata <= ctl_command;
             REG_ERRORS:             ashi_rdata <= userwave_errors;
             REG_STATUS:             ashi_rdata <= {

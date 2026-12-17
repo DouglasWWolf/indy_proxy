@@ -1013,6 +1013,15 @@
 
 
 //
+// Register:    UW_PA_SYNC_ALIVE
+// Size:        32-bits
+// Type:        Read/Write
+// Description: If this is 1, sensor module is generating PA_SYNC
+//
+#define UW_PA_SYNC_ALIVE                                             0x000000000000162cULL
+
+
+//
 // Register:    UW_Q0_SUSPEND
 // Size:        32-bits
 // Type:        Read/Write
