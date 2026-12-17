@@ -107,6 +107,9 @@ module uw_ctl # (parameter AW=8)
     input            liqi_fifo_tvalid,
     output reg       liqi_fifo_tready,
 
+    // This drives the resetn pin of the physical DACs
+    output           dac_resetn,
+
     //------------------------------------------------------------------------
 
     //================== This is an AXI4-Lite slave interface ==================
@@ -428,6 +431,9 @@ reg[31:0] q0_uwc_provided_h, q1_uwc_provided_h;
 
 // The lower 32-bits of the most recently read md_timestamp.
 reg[31:0] md_timestamp_l;
+
+// When we're in reset, hold the DACs in reset
+assign dac_resetn = resetn;
 
 //==========================================================================
 // This state machine handles AXI4-Lite write requests

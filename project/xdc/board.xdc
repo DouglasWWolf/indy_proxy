@@ -208,6 +208,7 @@ set_property -dict {PACKAGE_PIN B15    IOSTANDARD LVCMOS18} [get_ports uw_dac_sp
 set_property -dict {PACKAGE_PIN A16    IOSTANDARD LVCMOS18} [get_ports uw_dac_spi_sck  ];  # 
 set_property -dict {PACKAGE_PIN A17    IOSTANDARD LVCMOS18} [get_ports uw_dac_spi_mosi0];  # 
 set_property -dict {PACKAGE_PIN B16    IOSTANDARD LVCMOS18} [get_ports uw_dac_spi_mosi1];  # 
+set_property -dict {PACKAGE_PIN E14    IOSTANDARD LVCMOS18} [get_ports dac_resetn      ];  #
 
 
 #
