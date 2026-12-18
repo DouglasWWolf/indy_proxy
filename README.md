@@ -17,11 +17,7 @@
 | `fpga_reg.h` | Canonical auto-generated register/bitfield macros (identical to `runtime/fpga_reg.h`) |
 | `runtime/chip_reg.h` | Internal B0 sensor-chip SPI register/field macros (accessed indirectly via `REG_CHIPIO_*`) |
 
-**Do NOT use or copy these stale/board-specific files:**
-- `runtime/uw/fpga_reg.h` — obsolete copy (2026-11-24).
-- `runtime/emulate_frames` line `pcireg 0x3000 0` — address `0x3000` is unmapped in the current design; emulator frames are triggered by `uw_engine` (`rs0`/`rs256`).
-- `runtime/uw/test_md_stall` (`REG_MD_STALL`) — debug register no longer exists.
-- `runtime/set_bit_23` and `runtime/fixup_abm.sh` — workarounds for specific prototype board/chip defects.
+**Note:** `runtime/fixup_abm.sh` is a workaround for a specific prototype sensor-module SMEM bit defect; do not copy it into production software.
 
 ### Hardware Architecture & Clocks
 ```text
