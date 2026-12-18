@@ -17,6 +17,8 @@
 | `fpga_reg.h` | Canonical auto-generated register/bitfield macros (identical to `runtime/fpga_reg.h`) |
 | `runtime/chip_reg.h` | Internal B0 sensor-chip SPI register/field macros (accessed indirectly via `REG_CHIPIO_*`) |
 
+> **Recommendation — parse `fpga_reg.h` at runtime:** Prefer deploying `fpga_reg.h` alongside the bitstream and **reading/parsing it at runtime** (into a `name → uint64_t` map) rather than `#include`-ing it and compiling register addresses in at build time. That matches the repo's runtime scripts and lets register offsets and bitfield positions/widths evolve across bitstreams without rebuilding host binaries. Parsing is trivial: aside from the `_FPGA_REG_H` include guard (`#ifndef`/`#define`/`#endif`), every directive in `fpga_reg.h` is a single line of the form `#define <NAME> 0x<16-hex-digits>ULL` (with `//` comments), and each parsed `uint64_t` feeds straight into the `RegDesc` / `IndyMmio` helpers below.
+
 **Note:** `runtime/fixup_abm.sh` is a workaround for a specific prototype sensor-module SMEM bit defect; do not copy it into production software.
 
 ### Hardware Architecture & Clocks
@@ -71,6 +73,8 @@ Both `fpga_reg.h` and `runtime/chip_reg.h` encode every register and bitfield as
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+// Tip: prefer parsing fpga_reg.h at runtime into a name -> uint64_t table instead of
+// compiling it in (see Section 1); the same RegDesc/IndyMmio helpers work unchanged.
 #include "fpga_reg.h"
 
 struct RegDesc {

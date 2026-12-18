@@ -43,6 +43,8 @@ Most 64-bit registers are **non-atomic** (each 32-bit half updates/reads indepen
 
 Runtime helper scripts (e.g., `runtime/api`, `runtime/tec`, `runtime/uci_adc`) load `fpga_reg.h` and pass these descriptors to `pcireg`. When `WW` and `PP` are both `0`, the constant equals the raw BAR0 byte address.
 
+> **Recommendation:** Prefer **reading and parsing `fpga_reg.h` at runtime** (shipping it alongside the bitstream) rather than compiling it in at build time, so host software does not need to be recompiled when register offsets or bitfield positions/widths change between bitstreams. Aside from the `_FPGA_REG_H` include guard, every preprocessor directive in `fpga_reg.h` is a single line of the form `#define <NAME> 0x<16-hex-digits>ULL`, and the parsed 64-bit descriptor uses the exact table above.
+
 ### Separate / Non-User-Accessible Address Spaces
 - **Sensor-chip internal registers (B0 chip):** Not memory-mapped on PCIe. They reside in a separate SPI-addressed space defined by `runtime/chip_reg.h` and are accessed indirectly through `REG_CHIPIO_ADDR`, `REG_CHIPIO_DATA`, and `REG_CHIPIO_CMD` (`0x1014..0x101C`).
 - **Internal-only AXI slaves (not reachable from `M_AXI_B`):**
