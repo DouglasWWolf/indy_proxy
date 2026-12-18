@@ -2,7 +2,7 @@
 
 Complete register map for every host-accessible register exposed by the `indy_proxy` FPGA bitstream (`xcku15p-ffve1517-3-e`), verified directly against the Verilog RTL and Vivado block design (`project/project.srcs/sources_1/bd/top_level/top_level.bd`).
 
-> **Scope note:** Where `fpga_reg.h` (identical to `runtime/fpga_reg.h`) and the synthesized RTL differ, this document describes the **actual RTL behavior**. See [Known Header and RTL Comment Discrepancies](#18-known-header-and-rtl-comment-discrepancies) for the three intentionally omitted/unused internal slots.
+> **Scope note:** Where `fpga_reg.h` (identical to `runtime/fpga_reg.h`) and the synthesized RTL differ, this document describes the **actual RTL behavior**. See [Known Header and RTL Comment Discrepancies](#18-known-header-and-rtl-comment-discrepancies) for the remaining items.
 
 ---
 
@@ -20,7 +20,7 @@ Complete register map for every host-accessible register exposed by the `indy_pr
   1. `0x0000` (`axi_revision.v`): writes are silently ignored with `OKAY`, and unmapped reads return `2'b01` (`EXOKAY`) due to a `localparam DECERR = 1` bug in that module.
   2. `0x1500` (`sensor_emu_ctl_axi.v`): writes to offsets outside `0x1514..0x1530` return `SLVERR` (`2'b10`).
   3. `0x1300`, `0x1800`, `0x1A00` (`axi_adc_bank.v`): reads of unpopulated slots below 32 (offsets `ADC_COUNT * 0x20` through `0x7C`) return `0` with `OKAY`.
-- Unused upper bits of narrower registers read as `0` unless explicitly noted (e.g., sign-extended signed registers in `tec_ctl.v`, and unassigned upper bits in `SEMU_FIFO_STAT`).
+- Unused upper bits of narrower registers read as `0` unless explicitly noted: sign-extended signed registers in `tec_ctl.v` (including out-of-range `TEC_MIN_DUTY_CYCLE` / `TEC_MAX_DUTY_CYCLE` when wrapped negative), unassigned upper bits in `SEMU_FIFO_STAT`, `SEMU_SIM_SELECT` / `SEMU_FIFO_CTL` / `SEMU_START` (backed by full 32-bit `axi_reg` words that retain all written bits), and `CHIP_CLOCK_DIV` (`0x9008`, `clock_mgr.v:206` stores and returns all 32 written bits).
 
 ### 64-Bit Register Ordering & Atomicity
 All 64-bit registers are stored in **big-word order** (high word at the lower address):
@@ -28,8 +28,8 @@ All 64-bit registers are stored in **big-word order** (high word at the lower ad
 - **`addr + 0x4` (`_L`)**: bits `[31:0]`
 
 Most 64-bit registers are **non-atomic** (each 32-bit half updates/reads independently). The **only** atomic 64-bit registers are:
-- **`UW_TIMESTAMP` (`0x161C`) — atomic read:** reading `0x161C` (`_H`) latches bits `[31:0]` for the subsequent read of `0x1620` (`_L`). Always read `_H` first.
-- **`UW_Q0_UWC_PROVIDED` (`0x1650`) and `UW_Q1_UWC_PROVIDED` (`0x1690`) — atomic write:** writing `_H` stores into a staging register; writing `_L` commits all 64 bits simultaneously. Always write `_H` first.
+- **`UW_TIMESTAMP` (`0x161C`) — atomic read:** reading `0x161C` (`_H`) latches bits `[31:0]` for the subsequent read of `0x1620` (`_L`). Always read `_H` first (the `_L` latch `md_timestamp_l` is also unreset on `resetn == 0`).
+- **`UW_Q0_UWC_PROVIDED` (`0x1650`) and `UW_Q1_UWC_PROVIDED` (`0x1690`) — atomic write:** writing `_H` stores into an unreset staging register (`q{0,1}_uwc_provided_h`); writing `_L` commits all 64 bits simultaneously. Always write `_H` first.
 - **`LVDS_MISS_HDR_LANES` (`0x142C`) — snapshot read:** latched atomically alongside `LVDS_MISS_HDR_FRAME` when reading `LVDS_MISS_HDR_STATUS` (`0x1424`).
 
 ### `fpga_reg.h` Macro Descriptor Format
@@ -127,16 +127,16 @@ Controls loading Activation Bitmaps (ABMs) from host RAM, pushing SMEM updates o
 
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
-| `0x1000` | `REG_LOAD_ABM_VIA_PCI` | 2 | RW\* | `0` | **Write:** trigger DMA copy of ABM from `REG_ABM_HOST_ADDR` into buffer 0/1. **Read:** busy flags (1 = busy). |
+| `0x1000` | `REG_LOAD_ABM_VIA_PCI` | 2 | RW\* | `0` | **Write:** trigger DMA copy of ABM from `REG_ABM_HOST_ADDR` into buffer 0/1. **Read:** busy flags (`1` = busy; has a ~10–15 cycle false-idle CDC window after write, `chip_if_cdc.v:78-137`, so also wait for `REG_ABM_COUNT` to increment). |
 | `0x1004` | `REG_ABM_HOST_ADDR` | 64 | RW | `0x0000_0001_0000_0000` | Host RAM source address for PCI ABM load (`_H`=`0x1004`, `_L`=`0x1008`, non-atomic) |
 | `0x100C` | `REG_SELECT_HSI` | 1 | RW | `1` | SMEM transport select: `0` = SPI, `1` = HSI |
-| `0x1010` | `REG_FORCE_SMEM` | 1 | WO | `0` | Write `1` to force all rows of the next received ABM to be written to cache and SMEM (single-cycle `force_smem_update_stb`). Reads return `DECERR`. |
+| `0x1010` | `REG_FORCE_SMEM` | 1 | WO | `0` | Write `1` to force all 4,096 256-byte chunks of the next received ABM to be written to cache and SMEM (single-cycle `force_smem_update_stb`; if pulsed mid-update, forces the remaining chunks of the *current* update and clears on completion, `fetch_abm.v:488-489,572-574`). Reads return `DECERR`. |
 | `0x1014` | `REG_CHIPIO_ADDR` | 32 | RW | — *(unreset)* | Sensor-chip register byte address (for `runtime/chip_reg.h` space) |
 | `0x1018` | `REG_CHIPIO_DATA` | 32 | RW\* | — *(unreset)* | Sensor-chip read/write data (**automatically byte-swapped** on the SPI bus via `byte_swap()`). Read returns last write data if `chipio_cmd[1] == 1`, else last read data. |
 | `0x101C` | `REG_CHIPIO_CMD` | 3 | RW\* | — *(unreset)* | **Write:** launch chip SPI read/write. **Read:** returns `chipio_cmd` while busy, `0` when idle/complete. |
-| `0x1024` | `REG_SMEM_BUSY` | 1 | RO | — | `1` while SMEM writer is busy |
-| `0x1028` | `REG_SMEM_ROWS_UPD` | 32 | RO | — | Number of SMEM rows updated on the last SMEM update |
-| `0x102C` | `REG_SMEM_WORDS_UPD` | 32 | RO | — | Number of SMEM words updated on the last SMEM update |
+| `0x1024` | `REG_SMEM_BUSY` | 1 | RO | `0` | `1` while SMEM writer is busy |
+| `0x1028` | `REG_SMEM_ROWS_UPD` | 32 | RO | `0` | Number of **256-byte `(row, bank)` chunks** (`0..4096`, not 512 rows) updated on the last SMEM update (`fetch_abm.v:541-542`) |
+| `0x102C` | `REG_SMEM_WORDS_UPD` | 32 | RO | `0` | Number of SMEM words updated on the last SMEM update |
 | `0x1030` | `REG_ABM_COUNT` | 32 | RW\* | `0` | Count of ABMs received (`abm_ready_stb`). Writing **any** value resets the counter to `0`. |
 
 *(Offset `0x1020` is unmapped and returns `DECERR`.)*
@@ -166,23 +166,23 @@ Configures remote RDMX ring buffers, framing parameters, and UDP destination por
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
 | `0x1100` | `MC_RFD_ADDR` | 64 | RW | — *(unreset)* | Remote frame data buffer base address (`_H`=`0x1100`, `_L`=`0x1104`, non-atomic) |
-| `0x1108` | `MC_RFD_SIZE` | 64 | RW | — *(unreset)* | Remote frame data buffer size in bytes (`_H`=`0x1108`, `_L`=`0x110C`, non-atomic) |
+| `0x1108` | `MC_RFD_SIZE` | 64 | RW | — *(unreset)* | **Per-port** remote frame data buffer size in bytes (`_H`=`0x1108`, `_L`=`0x110C`, non-atomic) |
 | `0x1110` | `MC_RMD_ADDR` | 64 | RW | — *(unreset)* | Remote metadata buffer base address (`_H`=`0x1110`, `_L`=`0x1114`, non-atomic) |
-| `0x1118` | `MC_RMD_SIZE` | 64 | RW | — *(unreset)* | Remote metadata buffer size in bytes (`_H`=`0x1118`, `_L`=`0x111C`, non-atomic) |
+| `0x1118` | `MC_RMD_SIZE` | 64 | RW | — *(unreset)* | **Per-port** remote metadata buffer size in bytes (`_H`=`0x1118`, `_L`=`0x111C`, non-atomic) |
 | `0x1120` | `MC_RFC_ADDR` | 64 | RW | — *(unreset)* | Remote address where the frame counter is written (`_H`=`0x1120`, `_L`=`0x1124`, non-atomic) |
-| `0x1128` | `MC_FRAME_SIZE` | 32 | RW | — *(unreset)* | Frame size in bytes (typically `0x0040_0000`) |
-| `0x112C` | `MC_PACKET_SIZE` | 16 | RW | — *(unreset)* | Frame data packet payload size in bytes (typically `0x1000`) |
-| `0x1130` | `MC_PACKETS_PER_GROUP` | 32 | RW | — *(unreset)* | Number of packets per transmit group (typically `4`) |
-| `0x113C` | `MC_FRAME_COUNT_0` | 32 | RO | — | Number of frames transmitted on channel 0 |
-| `0x1140` | `MC_FRAME_COUNT_1` | 32 | RO | — | Number of frames transmitted on channel 1 |
+| `0x1128` | `MC_FRAME_SIZE` | 32 | RW | — *(unreset)* | Frame size in bytes (typically `0x0040_0000`; must match `FRAME_BYTES = 0x40_0000` in `lvds_framer.v:44` and be `>= 2 * MC_PACKET_SIZE`, else `packets_per_half_frame = 0` stalls `RMD`/`RFC`) |
+| `0x112C` | `MC_PACKET_SIZE` | 16 | RW | — *(unreset)* | Frame data packet payload size in bytes; **must** be a power of 2 in `64..8192` (typically `0x1000`). Any other value sets `packets_per_frame = 1` → `packets_per_half_frame = 0`, suppressing `RMD`/`RFC` and freezing `MC_FRAME_COUNT_*`, `fd_bucket`, and `period_fc` until 2³² packets (`rdmx_shim.v:228-239`). |
+| `0x1130` | `MC_PACKETS_PER_GROUP` | 32 | RW | — *(unreset)* | Number of packets per transmit group (typically `4`). Compared against a 16-bit counter in `ping_ponger.v:85-99` (`>= 65536` permanently pins all packets to QSFP 0; `0` behaves like `1`); `2 * MC_PACKETS_PER_GROUP` must divide `MC_FRAME_SIZE / MC_PACKET_SIZE` (no `TLAST` in `ping_ponger`). |
+| `0x113C` | `MC_FRAME_COUNT_0` | 32 | RO | `0`† | Number of frames transmitted on channel 0 |
+| `0x1140` | `MC_FRAME_COUNT_1` | 32 | RO | `0`† | Number of frames transmitted on channel 1 |
 | `0x1144` | `MC_MD_UDP_PORT` | 16 | RW | `32002` | Destination UDP port for metadata (`RMD`) |
 | `0x1148` | `MC_FC_UDP_PORT` | 16 | RW | `32002` | Destination UDP port for frame counter (`RFC`) |
-| `0x114C` | `MC_FD_UDP_PORT_BASE` | 16 | RW | `32002` | Base destination UDP port for frame data (`RFD`) buckets |
+| `0x114C` | `MC_FD_UDP_PORT_BASE` | 16 | RW | `32002` | Base destination UDP port for frame data (`RFD`) buckets (`MC_FD_UDP_PORT_BASE + fd_bucket` wraps mod 65,536) |
 | `0x1150` | `MC_FRAMES_PER_PERIOD` | 16 | RW | `1` | Frames per transmission period |
 | `0x1154` | `MC_FD_BUCKET_SIZE` | 16 | RW | `1` | Frames per bucket (`rdmx_shim.v:36,609`) |
-| `0x1158` | `MC_FD_BUCKET_COUNT` | 16 | RW | `1` | Number of buckets / UDP ports; must be a power of 2 (`rdmx_shim.v:37,603`) |
+| `0x1158` | `MC_FD_BUCKET_COUNT` | 16 | RW | `1` | Number of buckets / UDP ports; must be a power of 2 (`0` yields mask `0xFFFF`; `rdmx_shim.v:37,603`) |
 
-*(Offsets `0x1134` and `0x1138` are unmapped and return `DECERR`.)*
+*(Offsets `0x1134` and `0x1138` are unmapped and return `DECERR`. † `MC_FRAME_COUNT_{0,1}` clear to `0` two clocks after `resetn` in `FSM_START`. There is no soft reset: internal state `fd_ptr`, `md_ptr`, `fd_bucket`, `bucket_fc`, `period_fc`, `packet_count`, `mdsm_state`, `output_select`, `packet_counter`, and 1-based `rdmx_seq_num` reset only on `resetn == 0`.)*
 
 ---
 
@@ -193,16 +193,17 @@ Controls sequenced (automatic) or manual power-up/down of the four sensor-chip r
 
 **Automatic sequence (when `manual == 0`):**
 - **Power-up (`power_ctl = 1`):** `VDDIO` → `VDD` → `VDDLVDS` → `VDDA` (waiting each `*_RISE_MS` delay), then enable level shifters, release `chip_enable[0] = 1`, and set `CHIP_POWER_STATE = 1`.
-- **Power-down (`power_ctl = 0` or clamp/chip fault):** assert `chip_enable[0] = 0`, disable level shifters, wait 100 clocks, then turn off `VDDA` → `VDDLVDS` → `VDD` → `VDDIO` (waiting each `*_FALL_MS` delay), and set `CHIP_POWER_STATE = 0`.
-- Transitioning `manual` from `1 → 0` immediately disables all rails and clears `power_ctl`.
+- **Normal power-down (`power_ctl = 0`):** assert `chip_enable[0] = 0`, disable level shifters, wait 100 clocks, then turn off `VDDA` → `VDDLVDS` → `VDD` → `VDDIO` (waiting each `*_FALL_MS` delay), and set `CHIP_POWER_STATE = 0`.
+- **Fault power-down (clamp/chip fault while `manual == 0`):** **immediate, not sequenced** (`chip_power_ctl.v:376-386`) — disables all 4 rails, `lvl_trsl_oe_n`, `chip_enable[0]`, and `CHIP_POWER_STATE` in **1 clock cycle** (no 100-clock delay and no `*_FALL_MS` delays), and clears `power_ctl`.
+- **Manual mode (`manual == 1`):** bypasses clamp/chip fault interlocks, **freezes** `CHIP_POWER_STATE` at its prior value, and immediately asserts `chip_enable[0] <= 1` (`chip_power_ctl.v:388-397`). Transitioning `manual` from `1 → 0` immediately disables all rails in 1 clock cycle and clears `power_ctl` on the next cycle — even if the same write set `power_ctl = 1` (a second write is required to start automatic power-up).
 
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
 | `0x1200` | `CHIP_POWER_CTL` | 7 | RW\* | `0x00` | Power control and manual rail overrides (see bitfields below) |
-| `0x1204` | `CHIP_POWER_STATE` | 1 | RO | `0` | `1` when automatic power-up sequence has completed *(stays `0` when rails are turned on in manual mode)* |
-| `0x1208` | `CHIP_RESET` | 1 | RW\* | `1` *(read)* | **Write:** `0` releases software reset (`chip_enable[1] = 1`); **any non-zero** value asserts reset (`chip_enable[1] = 0`). **Read:** `(chip_enable == 2'b11) ? 0 : 1`. `chip_enable[1]` resets to `1` and `chip_enable[0]` resets to `0`, so this reads `1` (held in reset) until powered up. |
+| `0x1204` | `CHIP_POWER_STATE` | 1 | RO | `0` | `1` when automatic power-up sequence has completed. **Frozen** in manual mode (entering `manual = 1` while `1` leaves it `1` even if all rails are manually turned off). |
+| `0x1208` | `CHIP_RESET` | 1 | RW\* | `1` *(read)* | **Write:** `0` releases software reset (`chip_enable[1] = 1`); **any non-zero** value asserts reset (`chip_enable[1] = 0`). **Read:** `(chip_enable == 2'b11) ? 0 : 1`. `chip_enable[1]` resets to `1` and `chip_enable[0]` resets to `0`, so this reads `1` until powered up — **or** until `manual = 1` is written (which immediately sets `chip_enable[0] <= 1` even with rails off, unless `chip_enable[1]` was cleared first). |
 | `0x120C` | `CHIP_DETECT_CTL` | 2 | RW | `0x0` | Interlock bypass bits (see bitfields below) |
-| `0x1210` | `CHIP_DETECT` | 3 | RW\* | `0x1` | Debounced clamp/chip detection status (see bitfields below) |
+| `0x1210` | `CHIP_DETECT` | 3 | RW\* | `0x1`† | Debounced clamp/chip detection status (see bitfields below) |
 | `0x1220` | `CHIP_VDDIO_RISE_MS` | 32 | RW | `10` | Delay after enabling `VDDIO`, in ms |
 | `0x1224` | `CHIP_VDD_RISE_MS` | 32 | RW | `10` | Delay after enabling `VDD`, in ms |
 | `0x1228` | `CHIP_VDDLVDS_RISE_MS` | 32 | RW | `10` | Delay after enabling `VDDLVDS`, in ms |
@@ -212,11 +213,13 @@ Controls sequenced (automatic) or manual power-up/down of the four sensor-chip r
 | `0x1248` | `CHIP_VDDLVDS_FALL_MS` | 32 | RW | `50` | Delay after disabling `VDDLVDS`, in ms |
 | `0x124C` | `CHIP_VDDA_FALL_MS` | 32 | RW | `50` | Delay after disabling `VDDA`, in ms |
 
+*(† `CHIP_DETECT.{clamp_state,chip_present}` come from `switch_debounce.v`, which has no `resetn` port; their defaults `1` and `0` are GSR-only via `INIT_STATE`. Values `> 17,179 ms` in any `CHIP_*_RISE_MS` or `CHIP_*_FALL_MS` register overflow the 32-bit `sleep` counter at 250 MHz.)*
+
 ### `CHIP_POWER_CTL` (`0x1200`)
 | Bits | Field | Access | Reset | Description |
 |---|---|---|---|---|
-| `[0]` | `power_ctl` | RW\* | `0` | Request automatic power-up (`1`) or power-down (`0`). Auto-cleared on fault or `manual` `1 → 0`. |
-| `[1]` | `manual` | RW | `0` | `0` = automatic sequencer, `1` = manual rail control via bits `[6:2]` |
+| `[0]` | `power_ctl` | RW\* | `0` | Request automatic power-up (`1`) or power-down (`0`). Auto-cleared on fault or `manual` `1 → 0` (even if set in the same write that clears `manual`). |
+| `[1]` | `manual` | RW | `0` | `0` = automatic sequencer, `1` = manual rail control via bits `[6:2]` (bypasses fault interlocks, freezes `CHIP_POWER_STATE`, and immediately sets `chip_enable[0] <= 1`) |
 | `[2]` | `vddio` | RW | `0` | Manual `VDDIO` enable (`1` = on) |
 | `[3]` | `vdd` | RW | `0` | Manual `VDD` enable (`1` = on) |
 | `[4]` | `vddlvds` | RW | `0` | Manual `VDDLVDS` enable (`1` = on) |
@@ -232,9 +235,9 @@ Controls sequenced (automatic) or manual power-up/down of the four sensor-chip r
 ### `CHIP_DETECT` (`0x1210`)
 | Bits | Field | Access | Reset | Description |
 |---|---|---|---|---|
-| `[0]` | `clamp_state` | RO | `1` | Debounced clamp state: `1` = open, `0` = closed |
+| `[0]` | `clamp_state` | RO | `1` *(GSR)* | Debounced clamp state: `1` = open, `0` = closed (`switch_debounce.v` has no `resetn`) |
 | `[1]` | `clamp_opened` | W1C | `0` | Latched sticky flag set on closed→open transition; write `1` to clear |
-| `[2]` | `chip_present` | RO | `0` | Debounced chip presence: `1` = present, `0` = absent |
+| `[2]` | `chip_present` | RO | `0` *(GSR)* | Debounced chip presence: `1` = present, `0` = absent (`switch_debounce.v` has no `resetn`) |
 
 ---
 
@@ -286,24 +289,33 @@ Controls per-lane delay/bitslip calibration across the 64 LVDS lanes (3 HSSIO ba
 
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
-| `0x1400` | `LVDS_CAL_WEN` | 3 | RO | — | Calibration write-enable (1 bit per HSSIO bank). Must be non-zero before writing `LVDS_CAL_WORD`. |
+| `0x1400` | `LVDS_CAL_WEN` | 3 | RO | — | Calibration write-enable & HSSIO ready flags (`{all_dly_rdy, all_vtc_rdy, delay_write_en}`; see bitfields below). **Poll `(val & 1) == 1` (equivalently `val == 7`)**, not `!= 0`, before writing `LVDS_CAL_WORD` or changing `LVDS_CAL_MASK`. |
 | `0x1404` | `LVDS_CAL_WORD` | 12 | RW\* | `0x000` | **Write:** applies `[11:9]` bitslip (0–7) and `[8:0]` delay tap (0–511) to all lanes enabled in `LVDS_CAL_MASK`. **Read:** returns current `{bitslip, delay}` for the lane selected by `LVDS_LANE_SELECT`. |
 | `0x1408` | `LVDS_LANE_SELECT` | 6 | RW | `0` | Selects lane `0..63` for reading `LVDS_CAL_WORD` and `LVDS_FRAMING_BER` |
-| `0x140C` | `LVDS_RESET_HSSIO` | 1 | RW | `0` | `1` = assert HSSIO receiver reset |
-| `0x1410` | `LVDS_CLEAR_ERRORS` | 1 | WO | `0` | Write `1` to strobe `clear_errors_stb` (clears `LVDS_ALIGN_ERR` and `LVDS_PRBS_ERR`). Reads `0`. |
+| `0x140C` | `LVDS_RESET_HSSIO` | 1 | RW | `0` | `1` = reset the 3 HSSIO IP cores and `multi_intf_lock_in` only (does not reset `wdsm_state`, bitslip, framer, or errors) |
+| `0x1410` | `LVDS_CLEAR_ERRORS` | 1 | WO | `0` | Write `1` to strobe `clear_errors_stb` (clears sticky `LVDS_ALIGN_ERR`; also clears `LVDS_PRBS_ERR` for that cycle, though it is already non-sticky; does **not** clear `LVDS_FRAMING_ERRS`). Reads `0`. |
 | `0x1414` | `LVDS_FRAME_HEADER` | 32 | RW | `0x0FAA_0FAA` | Expected 32-bit frame header word |
-| `0x1418` | `LVDS_HDR_MATCH_BITS` | 6 | RW | `32` | Minimum matching bits for frame header detection (valid `1..32`) |
-| `0x141C` | `LVDS_FRAMING_ERRS` | 32 | RO | — | Total framing error count |
-| `0x1420` | `LVDS_MAX_LANE_SKEW` | 8 | RO | — | Maximum observed inter-lane skew, in clock cycles |
-| `0x1424` | `LVDS_MISS_HDR_STATUS` | 1 | RO\* | — | **Read side effect:** if the missing-header FIFO is non-empty, pops the next entry into `LVDS_MISS_HDR_FRAME` and `LVDS_MISS_HDR_LANES` and returns `1`; otherwise clears both to `0` and returns `0`. |
-| `0x1428` | `LVDS_MISS_HDR_FRAME` | 32 | RO | `0` | Frame number from last `LVDS_MISS_HDR_STATUS` pop |
+| `0x1418` | `LVDS_HDR_MATCH_BITS` | 6 | RW | `32` | Minimum matching bits for frame header detection (valid `1..32`; unclamped in RTL — `0` matches every cycle, `33..63` never match) |
+| `0x141C` | `LVDS_FRAMING_ERRS` | 32 | RO | `0` | Count of **frames** with `>= 1` missing/forced header (increments at most once per frame, `lvds_framer.v:188-191`; not cleared by `LVDS_CLEAR_ERRORS`) |
+| `0x1420` | `LVDS_MAX_LANE_SKEW` | 8 | RO | `0` | Maximum observed inter-lane skew, in 192 MHz clock cycles (wraps mod 256) |
+| `0x1424` | `LVDS_MISS_HDR_STATUS` | 1 | RO\* | — | **Read side effect:** if the missing-header FIFO (depth 32; overflows dropped, `lvds_framer.v:248`) is non-empty, pops the next entry into `LVDS_MISS_HDR_FRAME` and `LVDS_MISS_HDR_LANES` and returns `1`; otherwise clears both to `0` and returns `0`. |
+| `0x1428` | `LVDS_MISS_HDR_FRAME` | 32 | RO | `0` | 1-based frame number from last `LVDS_MISS_HDR_STATUS` pop (`lvds_framer.v:168`) |
 | `0x142C` | `LVDS_MISS_HDR_LANES` | 64 | RO | `0` | Per-lane bitmap of missing headers from last `LVDS_MISS_HDR_STATUS` pop (`_H`=`0x142C`, `_L`=`0x1430`) |
 | `0x1440` | `LVDS_CAL_MASK` | 64 | RW | `0` | 64-lane target mask for writes to `LVDS_CAL_WORD` (`_H`=`0x1440`, `_L`=`0x1444`, non-atomic) |
-| `0x1448` | `LVDS_ALIGN_ERR` | 64 | RO | — | Per-lane alignment error bitmap (`_H`=`0x1448`, `_L`=`0x144C`, non-atomic; cleared by `LVDS_CLEAR_ERRORS`) |
-| `0x1450` | `LVDS_PRBS_ERR` | 64 | RO | — | Per-lane PRBS error bitmap (`_H`=`0x1450`, `_L`=`0x1454`, non-atomic; cleared by `LVDS_CLEAR_ERRORS`) |
-| `0x1458` | `LVDS_FRAMING_BER` | 32 | RW\* | — | **Write** any value to strobe `capture_ber_stb` (snapshots BER counters). **Read** returns captured count for `LVDS_LANE_SELECT`. |
+| `0x1448` | `LVDS_ALIGN_ERR` | 64 | RO | — *(unreset)* | Per-lane alignment error bitmap (`_H`=`0x1448`, `_L`=`0x144C`, non-atomic; sticky, cleared by `LVDS_CLEAR_ERRORS`) |
+| `0x1450` | `LVDS_PRBS_ERR` | 64 | RO | — *(unreset)* | Per-lane PRBS error bitmap (`_H`=`0x1450`, `_L`=`0x1454`, non-atomic). **NOT sticky / NOT OR-latched** — reflects only the single most recent clock cycle (`lvds_prbs_check.v:51`). |
+| `0x1458` | `LVDS_FRAMING_BER` | 32 | RW\* | `0` | **Write** any value to strobe `capture_ber_stb`, which **snapshots and clears** all 64 lanes' counters (delta, not cumulative; `lvds_lane_framer.v:198-201`). **Read** returns captured count for `LVDS_LANE_SELECT`. Counts only `32 - match_count` on *matched* headers (stays `0` unless `LVDS_HDR_MATCH_BITS < 32`). |
 
 *(Offsets `0x1434..0x143C` are unmapped and return `DECERR`.)*
+
+### `LVDS_CAL_WEN` (`0x1400`) — `hssio.v:275-278`
+| Bits | Signal | Access | Description |
+|---|---|---|---|
+| `[0]` | `delay_write_en` | RO | `(wdsm_state == 0) & all_dly_rdy & all_vtc_rdy` — `1` when safe to write `LVDS_CAL_WORD` (implies value `== 7`) |
+| `[1]` | `all_vtc_rdy` | RO | `1` when all 23 active RIU nibbles report `vtc_rdy` |
+| `[2]` | `all_dly_rdy` | RO | `1` when all 23 active RIU nibbles report `dly_rdy` |
+
+*Note:* Values `2`, `4`, and `6` are non-zero while not ready (during HSSIO bring-up or `hssio`'s ~33-clock delay-load FSM). `hssio.v` does not latch `LVDS_CAL_MASK` or `LVDS_CAL_WORD` while the FSM is active, so wait until `(LVDS_CAL_WEN & 1) == 1` after writing `LVDS_CAL_WORD` before changing either register or clearing `LVDS_ALIGN_ERR`.
 
 ---
 
@@ -311,7 +323,7 @@ Controls per-lane delay/bitslip calibration across the 64 LVDS lanes (3 HSSIO ba
 
 **Source:** `bdc/sources_1/bd/indy_lvds/src/sensor_emu_ctl_axi.v`  
 **Notes:**
-- **Except for `SEMU_FIFO_CTL` (`0x1518`), none of the writable registers (`0x1514`, `0x151C..0x1530`) are cleared on `resetn == 0`** (software should initialize them before use).
+- **Except for `SEMU_FIFO_CTL` (`0x1518`), none of the writable registers (`0x1514`, `0x151C..0x1530`) are cleared on `resetn == 0`** (software should initialize them before use). All writable slots (`SEMU_SIM_SELECT`, `SEMU_FIFO_CTL`, `SEMU_START`, etc.) are backed by full 32-bit `axi_reg` words, so upper unused bits are **retained on read** rather than forced to `0`.
 - Writes to offsets outside `0x1514..0x1530` return **`SLVERR` (`2'b10`)** rather than `DECERR`.
 - Reads outside `0x1500..0x1530` return `DECERR`.
 
@@ -319,29 +331,29 @@ Controls per-lane delay/bitslip calibration across the 64 LVDS lanes (3 HSSIO ba
 |---|---|---|---|---|---|
 | `0x1500` | `SEMU_PATTERN_WIDTH` | 4 | RO | `4` | Pattern width in bytes (`PATTERN_WIDTH / 8 = 32 / 8 = 4`) |
 | `0x1504` | `SEMU_FIFO_STAT` | 2 | RO | — | FIFO ready flags (`[0]`=`fifo_0`, `[1]`=`fifo_1`). *Note: upper bits `[31:2]` of `axi_reg[1]` are never assigned/reset; mask with `0x3`.* |
-| `0x1508` | `SEMU_F0_COUNT` | 32 | RO | — | Number of pattern words currently in FIFO 0 |
-| `0x150C` | `SEMU_F1_COUNT` | 32 | RO | — | Number of pattern words currently in FIFO 1 |
-| `0x1510` | `SEMU_ACTIVE_FIFO` | 2 | RO | — | Currently transmitting FIFO: `[0]`=`fifo_0`, `[1]`=`fifo_1` |
-| `0x1514` | `SEMU_SIM_SELECT` | 1 | RW | — *(unreset)* | Data source select: `0` = physical sensor chip, `1` = sensor emulator |
-| `0x1518` | `SEMU_FIFO_CTL` | 2 | RW | `0x0` | FIFO reset control: `[0]`=`f0_reset`, `[1]`=`f1_reset` (`1` = hold FIFO in reset / clear; cannot reset an active FIFO) |
+| `0x1508` | `SEMU_F0_COUNT` | 15 | RO | `0` | Number of pattern words currently in FIFO 0 (15-bit counter zero-extended to 32 bits, `sensor_emu_ctl.v:116`) |
+| `0x150C` | `SEMU_F1_COUNT` | 15 | RO | `0` | Number of pattern words currently in FIFO 1 (15-bit counter zero-extended to 32 bits, `sensor_emu_ctl.v:116`) |
+| `0x1510` | `SEMU_ACTIVE_FIFO` | 2 | RO | `0` | Currently transmitting FIFO: `[0]`=`fifo_0`, `[1]`=`fifo_1` |
+| `0x1514` | `SEMU_SIM_SELECT` | 1 | RW | — *(unreset)* | Data source select: `0` = physical sensor chip, `1` = sensor emulator (upper 31 bits retained on read). Note `pa_sync` also requires a running non-empty FIFO (`sensor_emu_gen.v:148`). |
+| `0x1518` | `SEMU_FIFO_CTL` | 2 | RW\* | `0x0` | FIFO reset trigger: `[0]`=`f0_reset`, `[1]`=`f1_reset`. Writing `1` fires a **15-cycle self-clearing reset pulse** (≈ 78 ns at 192 MHz, `sensor_emu_ctl.v:172-185`) and zeroes `f*_count` — it does **not** hold the FIFO in reset even though the register still reads `1`. Writing `0` is a no-op; re-writing `1` triggers another reset/wipe. Cannot reset an active FIFO. |
 | `0x151C` | *(undocumented: `REG_UPPER32`)* | 32 | RW | — *(unreset)* | Upper 32 bits concatenated with `SEMU_LOAD_F0`/`F1`; unused because `PATTERN_WIDTH = 32`. Omitted from `fpga_reg.h`. |
-| `0x1520` | `SEMU_LOAD_F0` | 32 | RW\* | — *(unreset)* | **Write:** pushes a 32-bit pattern word into FIFO 0 (when ready). **Read:** returns last value written. |
-| `0x1524` | `SEMU_LOAD_F1` | 32 | RW\* | — *(unreset)* | **Write:** pushes a 32-bit pattern word into FIFO 1 (when ready). **Read:** returns last value written. |
-| `0x1528` | `SEMU_START` | 2 | RW | — *(unreset)* | Write `0` = graceful stop, `1` = run/switch to FIFO 0, `2` = run/switch to FIFO 1 *(other values are invalid; RTL only reads bits `[1:0]`, so `3` is a no-op and `>= 4` wraps modulo 4)* |
-| `0x152C` | `SEMU_HARD_STOP` | 32 | RW\* | — *(unreset)* | Write **any** value to halt immediately after the current frame finishes transmitting. Read returns last value written. |
+| `0x1520` | `SEMU_LOAD_F0` | 32 | RW\* | — *(unreset)* | **Write:** pushes a 32-bit pattern word into FIFO 0. Does **not** check `f0in_tready` (`sensor_emu_ctl.v:189-200`) — writing while full or resetting drops the word while still incrementing `f0_count`. **Read:** returns last value written. |
+| `0x1524` | `SEMU_LOAD_F1` | 32 | RW\* | — *(unreset)* | **Write:** pushes a 32-bit pattern word into FIFO 1. Does **not** check `f1in_tready` — writing while full or resetting drops the word while still incrementing `f1_count`. **Read:** returns last value written. |
+| `0x1528` | `SEMU_START` | 2 | RW | — *(unreset)* | Write `0` = graceful stop (`SEMU_ACTIVE_FIFO` drops at `cycle_number == 1` of the final frame), `1` = run/switch to FIFO 0, `2` = run/switch to FIFO 1 *(other values are invalid; RTL reads bits `[1:0]`, so `3` is a no-op and `>= 4` wraps mod 4; upper 30 bits retained on read)* |
+| `0x152C` | `SEMU_HARD_STOP` | 32 | RW\* | — *(unreset)* | Write **any** value to stop; drops `SEMU_ACTIVE_FIFO` and emulator `pa_sync` to `0` on the **next clock cycle**, **not** after the current frame finishes (`sensor_emu_ctl.v:216-219,321-323`). Note `sensor_emu_gen.v:151` never checks `PATTERN_TVALID`, so if `rs0`/`rs256` keep firing it emits frames filled with `32'h0000_0055`. Read returns last value written. |
 | `0x1530` | *(undocumented: `axi_reg[12]`)* | 32 | RW | — *(unreset)* | Unused register slot (`REGISTER_COUNT = 13`); accepts reads/writes with `OKAY`. |
 
 ### `SEMU_FIFO_STAT` (`0x1504`) / `SEMU_ACTIVE_FIFO` (`0x1510`) / `SEMU_FIFO_CTL` (`0x1518`)
 - `SEMU_FIFO_STAT`: `[0]` `fifo_0` (RO), `[1]` `fifo_1` (RO) — `1` = FIFO ready to accept writes.
 - `SEMU_ACTIVE_FIFO`: `[0]` `fifo_0` (RO), `[1]` `fifo_1` (RO) — `1` = FIFO actively streaming.
-- `SEMU_FIFO_CTL`: `[0]` `f0_reset` (RW), `[1]` `f1_reset` (RW) — `1` = hold FIFO in reset (empty it).
+- `SEMU_FIFO_CTL`: `[0]` `f0_reset` (RW\*), `[1]` `f1_reset` (RW\*) — writing `1` triggers a 15-cycle self-clearing reset pulse (not held in reset).
 
 ---
 
 ## 10. Userwave Engine, DACs & LIQI (`0x1600`)
 
 **Source:** `bdc/sources_1/bd/userwave/src/uw_ctl.v`  
-Controls the dual-queue Userwave Command (UWC) streaming engine (1 UWC = 64 bytes), manual overrides for the two 8-channel LTC2656 16-bit DACs and six analog switches, the 192 MHz userwave timestamp, and the LIQI LTC2365 12-bit ADC capture FIFO.
+Controls the dual-queue Userwave Command (UWC) streaming engine (1 UWC = 64 bytes), manual overrides for the two 8-channel LTC2656 16-bit DACs, five A/B analog switches, and one active-high global-precharge enable (`glb_pre_sw`), the 192 MHz userwave timestamp, and the LIQI LTC2365 12-bit ADC capture FIFO.
 
 ### Control, Status, DACs & Switches
 | Addr | Name | Width | Access | Reset | Description |
@@ -350,12 +362,12 @@ Controls the dual-queue Userwave Command (UWC) streaming engine (1 UWC = 64 byte
 | `0x1604` | `UW_ERRORS` | 6 | W1C | `0x00` | Latched sticky error flags; write `1` to a bit to clear (see bitfields below) |
 | `0x1608` | `UW_STATUS` | 4 | RO | `0x1` | Live engine status (see bitfields below; `halted` resets to `1`) |
 | `0x160C` | `UW_DAC_CHANNEL` | 4 | RW | — *(unreset)* | Selects DAC channel `0..15` for `UW_DAC_VALUE` |
-| `0x1610` | `UW_DAC_VALUE` | 16 | RW\* | `0x0000` | **Write:** sets manual value for `UW_DAC_CHANNEL` **and automatically sets bit `UW_DAC_CHANNEL` in `UW_DAC_MASK` to `1`**. **Read:** returns manual value if masked, else active UWC value (see channel table below). |
+| `0x1610` | `UW_DAC_VALUE` | 16 | RW\* | `0x0000` | **Write:** sets manual value for `UW_DAC_CHANNEL` **and automatically sets bit `UW_DAC_CHANNEL` in `UW_DAC_MASK` to `1`** (1-cycle skew before `manual_dac_value` latches via `dac_write_stb`, `uw_ctl.v:485-489`). **Read:** returns manual value if masked, else **prefetched `uwc[0]`** value (not executing `uwc[1]`; `uw_engine.v:332-351`). |
 | `0x1614` | `UW_DAC_MASK` | 16 | RW | `0x0000` | Per-channel override mask (`0` = UWC-driven, `1` = manual value from `UW_DAC_VALUE`) |
 | `0x1618` | `UW_ENABLE_NCAP` | 1 | RW | `0` | `1` = enable NCAP, `0` = disable NCAP (inverted internally to drive `disable_ncap`) |
-| `0x161C` | `UW_TIMESTAMP` | 64 | RO\* | `0` | 192 MHz tick counter (`0` while halted). **Atomic read:** read `_H` (`0x161C`) first to latch `_L` (`0x1620`). |
-| `0x1624` | `UW_SWITCH_MASK` | 6 | RW | `0x00` | Per-switch override mask (`0` = UWC-driven, `1` = manual value from `UW_MANUAL_SWITCHES`) |
-| `0x1628` | `UW_MANUAL_SWITCHES` | 6 | RW | `0x00` | Manual switch states (`0` = A / NC, `1` = B / NO). Write before setting `UW_SWITCH_MASK` bit to avoid glitching to a stale state. |
+| `0x161C` | `UW_TIMESTAMP` | 64 | RO\* | `0`† | 192 MHz **clock** counter (`0` while halted; distinct from the 256-clock `row_pulse` tick). **Atomic read:** read `_H` (`0x161C`) first to latch `_L` (`0x1620`). †`_L` latch `md_timestamp_l` is unreset on `resetn == 0` (`uw_ctl.v:433,551-553`). |
+| `0x1624` | `UW_SWITCH_MASK` | 6 | RW | `0x00` | Per-switch override mask (`0` = UWC-driven, `1` = manual value from `UW_MANUAL_SWITCHES`). Clearing a bit holds the last state until the next `row_pulse` rising edge. |
+| `0x1628` | `UW_MANUAL_SWITCHES` | 6 | RW | `0x00` | Manual states: bits `[4:0]` are A/B analog muxes (`0` = A / NC, `1` = B / NO); bit `[5]` (`glb_pre_sw`) is an active-high global-precharge enable (`CHIP_GPIO1`, pin `H10`). Write before setting `UW_SWITCH_MASK` to avoid glitching; overrides take 3 × 192 MHz clocks to reach the pin (2 flops in `uw_extra_flops.v`). |
 | `0x162C` | `UW_PA_SYNC_ALIVE` | 1 | RO | — | `1` if sensor module is generating `PA_SYNC` |
 
 ### Input Queues 0 & 1 (`1 UWC = 64 bytes`)
@@ -364,12 +376,12 @@ Controls the dual-queue Userwave Command (UWC) streaming engine (1 UWC = 64 byte
 | `0x1640` | `UW_Q0_SUSPEND` | 1 | RW | `1` | `1` = suspend queue 0 (hold in reset), `0` = run/active |
 | `0x1644` | `UW_Q0_HOST_ADDR` | 64 | RW\* | `0x0000_0001_0000_0000` | Q0 host RAM ring-buffer base address (`_H`=`0x1644`, `_L`=`0x1648`). **Writable only while `UW_Q0_SUSPEND == 1`** (ignored with `OKAY` otherwise). |
 | `0x164C` | `UW_Q0_HOST_CAPACITY` | 32 | RW\* | `0x8000_0000` | Q0 host RAM buffer capacity, in UWCs (must be a power of 2). **Writable only while `UW_Q0_SUSPEND == 1`**. |
-| `0x1650` | `UW_Q0_UWC_PROVIDED` | 64 | RW\* | — *(unreset)* | Cumulative UWCs written into Q0 by host (`_H`=`0x1650`, `_L`=`0x1654`). **Atomic write:** write `_H` first; writing `_L` commits all 64 bits. |
+| `0x1650` | `UW_Q0_UWC_PROVIDED` | 64 | RW\* | — *(unreset)* | Cumulative UWCs written into Q0 by host (`_H`=`0x1650`, `_L`=`0x1654`). **Atomic write:** write `_H` first (staging latch `q0_uwc_provided_h` is unreset); writing `_L` commits all 64 bits. |
 | `0x1658` | `UW_Q0_UWC_HOST_FREE` | 32 | RO | — | Free space in Q0 host RAM buffer, in UWCs |
 | `0x1680` | `UW_Q1_SUSPEND` | 1 | RW | `1` | `1` = suspend queue 1 (hold in reset), `0` = run/active |
 | `0x1684` | `UW_Q1_HOST_ADDR` | 64 | RW\* | `0x0000_0001_8000_0000` | Q1 host RAM ring-buffer base address (`_H`=`0x1684`, `_L`=`0x1688`). **Writable only while `UW_Q1_SUSPEND == 1`**. |
 | `0x168C` | `UW_Q1_HOST_CAPACITY` | 32 | RW\* | `0x8000_0000` | Q1 host RAM buffer capacity, in UWCs (must be a power of 2). **Writable only while `UW_Q1_SUSPEND == 1`**. |
-| `0x1690` | `UW_Q1_UWC_PROVIDED` | 64 | RW\* | — *(unreset)* | Cumulative UWCs written into Q1 by host (`_H`=`0x1690`, `_L`=`0x1694`). **Atomic write:** write `_H` first; writing `_L` commits all 64 bits. |
+| `0x1690` | `UW_Q1_UWC_PROVIDED` | 64 | RW\* | — *(unreset)* | Cumulative UWCs written into Q1 by host (`_H`=`0x1690`, `_L`=`0x1694`). **Atomic write:** write `_H` first (staging latch `q1_uwc_provided_h` is unreset); writing `_L` commits all 64 bits. |
 | `0x1698` | `UW_Q1_UWC_HOST_FREE` | 32 | RO | — | Free space in Q1 host RAM buffer, in UWCs |
 
 ### LIQI ADC Capture (LTC2365)
@@ -387,16 +399,16 @@ Controls the dual-queue Userwave Command (UWC) streaming engine (1 UWC = 64 byte
 |---|---|---|---|
 | `[0]` | `underflow` | W1C | Userwave input queue underflow |
 | `[1]` | `short_uwc` | W1C | Short UWC duration error |
-| `[2]` | `q0_alignment` | W1C | Queue 0 alignment error |
-| `[3]` | `q1_alignment` | W1C | Queue 1 alignment error |
+| `[2]` | `q0_alignment` | W1C | Queue 0 alignment error (flagged after `AR` handshake; misaligned burst is not aborted, `uw_fetcher.v:251-253`) |
+| `[3]` | `q1_alignment` | W1C | Queue 1 alignment error (flagged after `AR` handshake; misaligned burst is not aborted, `uw_fetcher.v:251-253`) |
 | `[4]` | `md_stall` | W1C | Metadata stream stall |
 | `[5]` | `pa_sync_fail` | W1C | `PA_SYNC` lost while userwave is running (only latched when `!uw_halted`) |
 
 ### `UW_STATUS` (`0x1608`)
 | Bits | Field | Access | Reset | Description |
 |---|---|---|---|---|
-| `[0]` | `halted` | RO | `1` | `1` = userwave engine is halted (`uw_engine.v:535`) |
-| `[1]` | `queue` | RO | `0` | Currently selected input queue (`0` = Q0, `1` = Q1) |
+| `[0]` | `halted` | RO | `1` | `1` = userwave engine is halted (`uw_engine.v:535`). *Note:* 1 already-prefetched UWC (`uwc[0]`) still executes after `halted` asserts, including its reads/metadata with `timestamp = 0` (`uw_engine.v:548-562,685-708`). |
+| `[1]` | `queue` | RO | `0` | Currently selected input queue (`0` = Q0, `1` = Q1). *Note:* 1 already-prefetched UWC (`uwc[0]`) from the old queue still executes after switching. |
 | `[2]` | `q0_active` | RO | `0` | `1` = queue 0 has data ready to feed |
 | `[3]` | `q1_active` | RO | `0` | `1` = queue 1 has data ready to feed |
 
@@ -405,7 +417,7 @@ Controls the dual-queue Userwave Command (UWC) streaming engine (1 UWC = 64 byte
 |---|---|---|---|
 | `[0]` | `liq_sw` | `[3]` | `refp_sw` |
 | `[1]` | `vpretop_sw` | `[4]` | `refn_sw` |
-| `[2]` | `vprebot_sw` | `[5]` | `glb_pre_sw` |
+| `[2]` | `vprebot_sw` | `[5]` | `glb_pre_sw` *(active-high enable, `CHIP_GPIO1`/`H10`)* |
 
 ### `UW_DAC_CHANNEL` Mapping (`uw_engine.v:361-383`)
 | Ch | DAC IC / Pin | Unmasked UWC Source | Ch | DAC IC / Pin | Unmasked UWC Source |
@@ -424,7 +436,7 @@ Controls the dual-queue Userwave Command (UWC) streaming engine (1 UWC = 64 byte
 ## 11. 100G Ethernet Link Status (`0x1700`)
 
 **Source:** `project/src/eth_status.v`  
-Synchronizes the two CMAC QSFP link-up signals via 4-FF CDC stages.
+Synchronizes the two CMAC QSFP link-up signals via 4-FF CDC stages. Both CMAC cores are configured for CAUI-4 RS-FEC with no AN/LT and no Ethernet flow control (and run at `322.265625 MHz`).
 
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
@@ -466,8 +478,8 @@ Synchronizes the two CMAC QSFP link-up signals via 4-FF CDC stages.
 
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
-| `0x1900` | `REG_FPGA_FAN` | 16 | RO | — | FPGA fan tachometer: rising edges per second (Hz; updated every ~1 s; for a 2-PPR fan, `RPM = count * 30`) |
-| `0x1904` | `REG_PCB_FAN` | 16 | RO | — | PCB fan tachometer: rising edges per second (Hz; updated every ~1 s; for a 2-PPR fan, `RPM = count * 30`) |
+| `0x1900` | `REG_FPGA_FAN` | 16 | RO | — *(unreset)* | FPGA fan tachometer: rising edges per second (Hz; updated every ~1 s; for a 2-PPR fan, `RPM = count * 30`) |
+| `0x1904` | `REG_PCB_FAN` | 16 | RO | — *(unreset)* | PCB fan tachometer: rising edges per second (Hz; updated every ~1 s; for a 2-PPR fan, `RPM = count * 30`) |
 | `0x1908` | `REG_OTP_ENABLE` | 1 | RW | `0` | `1` = enable sensor-chip OTP programming supply (`VDDOTP`) |
 | `0x190C` | `REG_RES_MEAS_SW` | 1 | RW | `0` | `1` = close resistance-measurement switch (read via `UCI_ADC` `RES_MEAS_SNS`) |
 
@@ -496,22 +508,22 @@ Synchronizes the two CMAC QSFP link-up signals via 4-FF CDC stages.
 ## 15. On-Board M24C04 EEPROM (`0x1B00`)
 
 **Source:** `project/src/eeprom_ctl.v` (with `project/src/i2c_master.v` and `eeprom_iic`)  
-Provides 4-byte-aligned read/write access to the 512-byte M24C04 EEPROM (I2C addresses `0x50` and `0x51`). Writes automatically hold `EEPROM_IDLE = 0` for a **6 ms** internal write-cycle delay (`WRITE_DELAY = 6 * FREQ_HZ / 1000`).
+Provides 4-byte-aligned read/write access to the 512-byte M24C04 EEPROM (I2C addresses `0x50` and `0x51`). Writes automatically hold `EEPROM_IDLE = 0` for a **6 ms** internal write-cycle delay (`WRITE_DELAY = 6 * FREQ_HZ / 1000` at 250 MHz; note the timer starts **at command launch**, not after the I2C write finishes, `eeprom_ctl.v:151-160,211`). Because `i2c_master.v:16` defaults to `FREQ_HZ = 200000000` with no override on `/misc/eeprom/i2c_master` in `top_level.bd` while running on 250 MHz `misc/clk`, its internal timers run 20% fast: `TRANSACT_TIMEOUT` = **16.0 ms** (not 20 ms), `SMBUS_THDDAT` = 240 ns (not 300 ns), `TBUF_TIME` = 4 µs (not 5 µs).
 
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
 | `0x1B00` | `EEPROM_ADDRESS` | 9 | RW | `0x000` | Byte address `0..508`; bits `[1:0]` are forced to `00` on write. Bit `[8]` selects I2C address `0x50` (`0`) or `0x51` (`1`). |
 | `0x1B04` | `EEPROM_WDATA` | 32 | RW | `0x0000_0000` | 32-bit word to write |
 | `0x1B08` | `EEPROM_CMD` | 2 | RW\* | `0` | **Write** launches transaction (**rejected with `SLVERR` if `EEPROM_IDLE == 0`**): `0` = read LE, `1` = write LE, `2` = read BE, `3` = write BE. **Read** returns last command (`{big_endian, cmd}`). |
-| `0x1B0C` | `EEPROM_RDATA` | 32 | RO | — | 32-bit word returned by last read |
-| `0x1B10` | `EEPROM_IDLE` | 1 | RO | — | `1` when controller is idle and post-write 6 ms timer has expired |
-| `0x1B14` | `EEPROM_ERROR` | 4 | RO | `0` | Status of last transaction: `0` = OK, `1` = arbitration lost, `2` = NACK received, `3` = timeout (20 ms) |
+| `0x1B0C` | `EEPROM_RDATA` | 32 | RO | `0` | 32-bit word returned by last read (`i2c_master.v:227`) |
+| `0x1B10` | `EEPROM_IDLE` | 1 | RO | — | `1` when controller is idle and 6 ms write timer (started at command launch) has expired |
+| `0x1B14` | `EEPROM_ERROR` | 4 | RO | `0` | Status of last transaction: `0` = OK, `1` = arbitration lost, `2` = NACK received, `3` = timeout (**16 ms** actual; nominal 20 ms at 200 MHz) |
 
 ---
 
 ## 16. TEC & Temperature Sensors (`0x1C00`)
 
-**Source:** `project/src/tec/tec_ctl.v`, `project/src/tec/tec_controller.v`, `project/src/tec/diff_pwm.v`, `project/src/tec/pid.v`  
+**Source:** `project/src/tec/tec_ctl.v`, `project/src/tec/tec_controller.v`, `project/src/tec/tec_driver.v`, `project/src/tec/diff_pwm.v`, `project/src/tec/pid.v`, `project/src/tec/nct72_mgr.v`  
 Reads two NCT72D temperature sensors (internal + remote diode, extended offset-binary range) and controls a single differential-PWM TEC H-bridge (200 MHz clock, 100 kHz PWM, `PERIOD = 2000`, midpoint `1000` = neutral 50%/50%).
 
 **Control behavior:**
@@ -521,30 +533,32 @@ Reads two NCT72D temperature sensors (internal + remote diode, extended offset-b
 
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
-| `0x1C00` | `TEC_TS0_INT_C` | 32 | RO | — | Sensor 0 internal temp in °C (`raw - 64`, 32-bit two's complement, `-64..+191`). Returns `0` if `TEC_TS0_ERROR[0] == 1`. |
-| `0x1C04` | `TEC_TS1_INT_C` | 32 | RO | — | Sensor 1 internal temp in °C (`raw - 64`). Returns `0` if `TEC_TS1_ERROR[0] == 1`. |
-| `0x1C08` | `TEC_TS0_EXT_C` | 32s | RO | — | Sensor 0 external diode temp in signed **Q8.2 °C** (`(raw - 256) / 4`, `0.25 °C`/LSB, `-64.00..+191.75`). Returns `0` if any `TEC_TS0_ERROR` bit is set. |
-| `0x1C0C` | `TEC_TS1_EXT_C` | 32s | RO | — | Sensor 1 external diode temp in signed **Q8.2 °C**. Returns `0` if any `TEC_TS1_ERROR` bit is set. |
+| `0x1C00` | `TEC_TS0_INT_C` | 32 | RO | —† | Sensor 0 internal temp in °C (`raw - 64`, 32-bit two's complement, `-64..+191`). Returns `0` if `TEC_TS0_ERROR[0] == 1`. |
+| `0x1C04` | `TEC_TS1_INT_C` | 32 | RO | —† | Sensor 1 internal temp in °C (`raw - 64`). Returns `0` if `TEC_TS1_ERROR[0] == 1`. |
+| `0x1C08` | `TEC_TS0_EXT_C` | 32s | RO | —† | Sensor 0 external diode temp: 11-bit signed **Q9.2 °C** sign-extended to 32-bit Q30.2 (`(raw - 256) / 4`, `0.25 °C`/LSB, `-64.00..+191.75`). Returns `0` if any `TEC_TS0_ERROR` bit is set. |
+| `0x1C0C` | `TEC_TS1_EXT_C` | 32s | RO | —† | Sensor 1 external diode temp: 11-bit signed **Q9.2 °C** sign-extended to 32-bit Q30.2. Returns `0` if any `TEC_TS1_ERROR` bit is set. |
 | `0x1C10` | `TEC_TS0_ERROR` | 2 | W1C | `0` | Sensor 0 sticky errors: `[0]` = I2C error (int & ext invalid), `[1]` = diode error (ext invalid) |
 | `0x1C14` | `TEC_TS1_ERROR` | 2 | W1C | `0` | Sensor 1 sticky errors (same bit layout as `TEC_TS0_ERROR`) |
 | `0x1C18` | `TEC_ENABLE` | 1 | RW | `0` | A `0 → 1` transition enables the TEC driver; `0` disables it |
 | `0x1C1C` | `TEC_STATUS` | 3 | RW\* | `0x4` | Driver status and latched overcurrent flag (see bitfields below) |
 | `0x1C20` | `TEC_MODE` | 2 | RW | `1` | Control mode: `0` = Idle (neutral), **`1` = Manual (default)**, `2` = PID, `3` = Idle |
 | `0x1C24` | `TEC_MANUAL_DUTY_CYCLE` | 12 | RW | `1000` | Manual PWM duty cycle (`0..2000`; hardware-clamped to `100..1900`, neutral = `1000`) |
-| `0x1C28` | `TEC_PID_DUTY_CYCLE` | 12 | RO | `1000` | Current PID-computed PWM duty cycle (`1000` when not in PID mode or during ramp) |
+| `0x1C28` | `TEC_PID_DUTY_CYCLE` | 12 | RO | `1000` | Current PID-computed PWM duty cycle (`1000` when not in PID mode, during the 10 ms ramp, and for the first 100 ms `PID_PERIOD` after the ramp, `tec_controller.v:198-214`) |
 | `0x1C2C` | `TEC_TEMP_SOURCE` | 2 | RW | `3` | PID feedback source: `0` = invalid (fault), `1` = TS0 ext, `2` = TS1 ext, **`3` = average of TS0 & TS1 (default)** |
 | `0x1C30` | `TEC_SETPOINT` | 18s | RW | `0` | PID setpoint in signed **Q12.6 °C** (LSB = `1/64 °C`; sign-extended to 32 bits on read) |
 | `0x1C34` | `TEC_KP` | 18s | RW | `0` | PID proportional gain in signed **Q12.6** (sign-extended to 32 bits on read) |
 | `0x1C38` | `TEC_KI` | 18s | RW | `0` | PID integral gain in signed **Q12.6** (sign-extended to 32 bits on read) |
 | `0x1C3C` | `TEC_KD` | 18s | RW | `0` | PID derivative gain in signed **Q12.6** (sign-extended to 32 bits on read) |
-| `0x1C40` | `TEC_MIN_DUTY_CYCLE` | 12 | RW | `320` | PID lower duty-cycle limit (valid `100..1000`; stored internally as `wdata - 1000`, default `-680`) |
-| `0x1C44` | `TEC_MAX_DUTY_CYCLE` | 12 | RW | `1680` | PID upper duty-cycle limit (valid `1000..1900`; stored internally as `wdata - 1000`, default `+680`) |
+| `0x1C40` | `TEC_MIN_DUTY_CYCLE` | 12 | RW | `320` | PID lower duty-cycle limit (valid `100..1000`; stored internally as signed 12-bit `wdata - 1000`, default `-680`). **No write-side clamping:** `(wdata & 0xFFF)` in `3048..4095` wraps to `-2048..-1001`, reads back sign-extended negative (`0xFFFF_FBE8..0xFFFF_FFFF`), and if `pid_result >>> 6` hits `<= -1001`, unsigned 12-bit `pid_duty_cycle` wraps to `3048..4095` and clamps to **`1900` (full heat)** instead of `100` (`tec_ctl.v:331-332,383-384`, `tec_controller.v:44,110-114,213`). |
+| `0x1C44` | `TEC_MAX_DUTY_CYCLE` | 12 | RW | `1680` | PID upper duty-cycle limit (valid `1000..1900`; stored internally as signed 12-bit `wdata - 1000`, default `+680`). Same unclamped wrap hazard as `TEC_MIN_DUTY_CYCLE`. |
+
+*(† `nct72_mgr.v:106-108` resets raw temps and `error` to `0`, so `TEC_TS*_INT_C` / `TEC_TS*_EXT_C` read `-64 °C` / `-64.00 °C` with `error == 0` until the first I2C poll completes.)*
 
 ### `TEC_STATUS` (`0x1C1C`)
 | Bits | Field | Access | Reset | Description |
 |---|---|---|---|---|
 | `[0]` | `oc_latched` | W1C | `0` | Latched overcurrent fault; write `1` to clear |
-| `[1]` | `oc_fault` | RO | — | Live overcurrent fault input |
+| `[1]` | `oc_fault` | RO | `0` | Filtered and pulse-stretched overcurrent fault: requires 6 µs continuous `raw_oc` to assert, then stays high for **3 s** after `oc_filt` clears (`tec_driver.v:65-115`). *(Note: `oc_latched` can be cleared and the TEC re-enabled once `raw_oc` drops even while `oc_fault` is still stretched high.)* |
 | `[2]` | `tec_powerdown` | RO | `1` | `1` when TEC driver power is off (`~tec_power`) |
 
 ---
@@ -558,10 +572,10 @@ Front-end to the `chipif_clock` Xilinx `clk_wiz:6.0` MMCM (input `250 MHz`, defa
 |---|---|---|---|---|---|
 | `0x9000` | `CHIP_REF_CLOCK` | 32 | RO | `250000000` | Reference clock frequency (`FREQ_HZ`), in Hz |
 | `0x9004` | `CHIP_CLOCK_VCO` | 26 | RO | `0x0000_1805`† | Live MMCM VCO configuration (Xilinx PG065 Clock Configuration Register 0; see below) |
-| `0x9008` | `CHIP_CLOCK_DIV` | 18 | RW | `0x0001_F407`† | MMCM output divider (Xilinx PG065 Clock Configuration Register 2). **Writing triggers `configure` to reprogram the clock immediately.** Read returns current `div_in` from `clock_mgr`. |
-| `0x900C` | `CHIP_FREQ_OUT` | 32 | RO | — | Measured `chipif_clk` (`clk_out_div1`) frequency, in Hz. Updated every **100 ms** with **10 kHz** resolution (`edge_count * 10000`). |
+| `0x9008` | `CHIP_CLOCK_DIV` | 18 | RW | `0x0001_F407`† | MMCM output divider (Xilinx PG065 Clock Configuration Register 2). **Writing triggers `configure` to reprogram the clock immediately** (silently ignored with `OKAY` while `fsm_state != 0`). Read returns `div_out` from `clock_mgr` (stores/returns all 32 written bits of `AMCI_WDATA`, `clock_mgr.v:206`). |
+| `0x900C` | `CHIP_FREQ_OUT` | 32 | RO | — *(unreset)* | Measured `chipif_clk` (`clk_out_div1`) frequency, in Hz. Updated every **100 ms** with **10 kHz** resolution (`edge_count * 10000`). |
 
-† Loaded by `clock_mgr` from `chipif_clock` at startup (`divclk_divide = 5`, `clkfbout_mult = 24`, `clkfbout_frac = 0`; `clkout_divide = 7`, `clkout_frac = 500`).
+† `vco_out` and `div_out` are **unreset** for ~1 µs after `resetn == 0` while `clock_mgr` waits `initialization_delay = 250` cycles and performs two AXI reads from `chipif_clock` (`divclk_divide = 5`, `clkfbout_mult = 24`, `clkfbout_frac = 0`; `clkout_divide = 7`, `clkout_frac = 500`). Neither a write-busy flag nor MMCM `locked` status is exposed to software, and `chipif_resetn` is driven by `resetn` rather than `locked`.
 
 ### Frequency Formulas & Bitfields (PG065)
 ```text
@@ -586,11 +600,31 @@ Fout = VCO / (clkout_divide + clkout_frac / 1000)
 
 ## 18. Known Header and RTL Comment Discrepancies
 
-All documented registers in `fpga_reg.h` (identical to `runtime/fpga_reg.h`, generated from RTL `@register` comments via `./make_fpga_reg`) currently match the RTL. The only remaining omissions are three hardware-decoded internal/unused slots:
+The following items remain between `fpga_reg.h` (identical to `runtime/fpga_reg.h`, generated from RTL `@register` comments via `./make_fpga_reg`) and the RTL:
 
-| Addr | RTL Symbol / Slot | Location | Notes |
+| Addr | RTL Symbol / Slot | Category | Notes |
 |---|---|---|---|
-| `0x0018` | `REG_RTL_SUBTYPE` | `axi_revision.v:313` | RTL subtype constant (RO); explicitly marked intentionally left undocumented. |
-| `0x151C`, `0x1530` | `REG_UPPER32`, `axi_reg[12]` | `sensor_emu_ctl_axi.v` | Unused upper 32-bit pattern word (`PATTERN_WIDTH = 32`) and unused RW slot (`REGISTER_COUNT = 13`). |
+| `0x0018` | `REG_RTL_SUBTYPE` | Undocumented | Decoded in `axi_revision.v:313` (RTL subtype constant, RO); explicitly marked intentionally left undocumented. |
+| `0x1028` | `REG_SMEM_ROWS_UPD` | Functional comment | `abm_and_smem_ctl.v:159` (`fpga_reg.h:198`) calls this *"rows"*, but `fetch_abm.v:541-542` counts 256-byte `(row, bank)` chunks (`0..4096`). |
+| `0x114C` | `MC_FD_UDP_PORT_BASE` | Comment typo | `fpga_reg.h:332-333` refers to `FD_UDP_BASE_PORT` instead of `MC_FD_UDP_PORT_BASE`. |
+| `0x1210` | `async_chip_detect` | RTL comment | `chip_power_ctl.v:46` comments *"active low"*, while `chip_power_ctl.v:244` uses active-high (`CHIP_ABSENT = 0`). |
+| `0x1400`, `0x1404` | `LVDS_CAL_WEN`, `LVDS_CAL_WORD` | Functional comment | `lvds_ctl.v:106,115` (`fpga_reg.h:549,560`) states `LVDS_CAL_WEN` *"must be non-zero"* before writing `LVDS_CAL_WORD`. In `hssio.v:275-278`, it is `{all_dly_rdy, all_vtc_rdy, delay_write_en}`, so values `2`, `4`, and `6` are non-zero when writes are ignored; poll `(val & 1) == 1` (`== 7`). |
+| `0x1450` | `LVDS_PRBS_ERR` | Functional comment | `lvds_ctl.v:142,222` (`fpga_reg.h:703`) implies latch-and-clear behavior alongside `LVDS_ALIGN_ERR`, but `lvds_prbs_check.v:51` is single-cycle (not OR-latched). |
+| `0x1518` | `SEMU_FIFO_CTL` | Functional comment | `sensor_emu_ctl_axi.v:169-170` (`fpga_reg.h:800`) says *"Hold FIFO in reset"*, but `sensor_emu_ctl.v:172-185` executes a 15-cycle self-clearing pulse and auto-releases while the register still reads `1`. |
+| `0x151C`, `0x1530` | `REG_UPPER32`, `axi_reg[12]` | Undocumented | Unused upper 32-bit pattern word (`PATTERN_WIDTH = 32`) and unused RW slot (`REGISTER_COUNT = 13`) in `sensor_emu_ctl_axi.v`. |
+| `0x152C` | `SEMU_HARD_STOP` | Functional comment | `sensor_emu_ctl_axi.v:216` (`fpga_reg.h:860`) says *"halt immediately after the current frame"*, but `sensor_emu_ctl.v:216-219,321-323` drops `SEMU_ACTIVE_FIFO` on the next clock cycle, and `sensor_emu_gen.v:151` ignores `PATTERN_TVALID` (still emitting `32'h0000_0055` frames on `rs0`/`rs256`). |
+| `0x1B14` | `EEPROM_ERROR` | Clock mismatch | `i2c_master.v:16` defaults to `FREQ_HZ = 200000000` with no BD override on 250 MHz `misc/clk`, so timeout is 16.0 ms (not 20 ms), `SMBUS_THDDAT` is 240 ns, and `TBUF_TIME` is 4 µs. |
+
+### Notable RTL Hazards (Current Bitstream Behavior)
+- **No RDMX RX packet filter / short-frame bug:** `project/src/rdmx/rdmx_pkt_filter.v` is not instantiated in `top_level.bd` (and absent from `project/project.xpr`). `rdmx_recv.v:185-205` accepts any non-pause Ethernet frame without checking magic, UDP port, protocol, EtherType, MAC, IP, checksum, or bad-CRC `TUSER`, and `rdmx_recv.v:259-262` omits a `TLAST` check in `ISM_WAIT_FOR_HDR` so frames `<= 64 B` (excl. FCS) swallow the next packet's header and payload into ABM RAM.
+- **`bdc/sources_1/bd/mindy_core/src/rdmx_xmit_be.v:375,403-415`:** `fplout_tready` does not gate on `ftaout_tvalid` / `!ftaout_tready`; if the packet-length async FIFO arrives 1 cycle before the target-address FIFO, `pkt_header` uses stale latched address/metadata.
+- **`rdmx_shim.v:362-363,574-575`:** `FSM_OUTPUT_MD1`/`MD2` assert `M_AXI_WVALID = 1` unconditionally without checking `mdsm_state == 2` (stale/partial metadata if metadata arrives late).
+- **`i2c_master.v:16`:** Default `FREQ_HZ = 200 MHz` on 250 MHz `misc/clk` runs timers 20% fast (see table above).
+- **`sensor_emu_gen.v:151`:** `frame_trigger` ignores `PATTERN_TVALID`, emitting `32'h0000_0055` frames if `rs0`/`rs256` keep firing after stop.
+- **`lvds_prbs_check.v:51`:** `prbs_err` is single-cycle rather than OR-latched.
+- **`tec_controller.v:44,213`:** Unsigned 12-bit `pid_duty_cycle` wraps to `3048..4095` (clamping to `1900`, full heat) if `TEC_MIN/MAX_DUTY_CYCLE` wraps signed 12-bit `wdata - 1000` to `-2048..-1001` and `pid_result >>> 6` hits `<= -1001`.
+- **`uw_ctl.v:485-489`:** 1-cycle skew between setting `dac_mask` and latching `manual_dac_value` via `dac_write_stb`.
+- **`uw_fetcher.v:251-253`:** Flags `alignment_err_stb` after the `AR` handshake without aborting a misaligned burst.
+- **`data_mover.v:194`:** Missing `else` (harmless).
 
 *Note: To regenerate `fpga_reg.h` after editing RTL `@register` annotations or `top_level.bd`, run `./make_fpga_reg` from the repository root (and sync `runtime/fpga_reg.h`).*
