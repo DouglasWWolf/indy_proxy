@@ -123,7 +123,7 @@ Runtime helper scripts (e.g., `runtime/api`, `runtime/tec`, `runtime/uci_adc`) l
 ## 4. ABM, SMEM & Chip SPI Bridge (`0x1000`)
 
 **Source:** `bdc/sources_1/bd/abm_and_smem/src/abm_and_smem_ctl.v`  
-Controls loading Attribute Bitmaps (ABMs) from host RAM, pushing SMEM updates over HSI or SPI, and performing indirect 32-bit SPI register accesses to the sensor chip (`runtime/chip_reg.h`).
+Controls loading Activation Bitmaps (ABMs) from host RAM, pushing SMEM updates over HSI or SPI, and performing indirect 32-bit SPI register accesses to the sensor chip (`runtime/chip_reg.h`).
 
 | Addr | Name | Width | Access | Reset | Description |
 |---|---|---|---|---|---|
