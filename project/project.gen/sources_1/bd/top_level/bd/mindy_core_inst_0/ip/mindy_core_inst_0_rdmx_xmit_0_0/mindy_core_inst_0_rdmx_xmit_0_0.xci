@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "mindy_core_inst_0_rdmx_xmit_0_0",
-    "cell_name": "mindy_core/rdmx_xmit_0",
+    "cell_name": "rdmx_xmit_0",
     "component_reference": "xilinx.com:module_ref:rdmx_xmit:1.0",
     "ip_revision": "1",
     "gen_directory": ".",

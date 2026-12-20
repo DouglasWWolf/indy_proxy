@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "mindy_core_inst_0_ping_ponger_0",
-    "cell_name": "mindy_core/ping_ponger",
+    "cell_name": "ping_ponger",
     "component_reference": "xilinx.com:module_ref:ping_ponger:1.0",
     "ip_revision": "1",
     "gen_directory": ".",

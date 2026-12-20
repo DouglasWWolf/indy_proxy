@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xAA8F1BA8A3807386",
+      "boundary_crc": "0xAA8F1BA8D08216EC",
       "design_src": "/home/wolf/fpga/indy_proxy/bdc/sources_1/bd/mindy_core/mindy_core.bd",
       "device": "xcku15p-ffve1517-3-e",
       "name": "mindy_core_inst_0",

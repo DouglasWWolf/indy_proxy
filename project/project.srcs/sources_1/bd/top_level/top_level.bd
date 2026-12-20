@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0x57DBEC50C52FCA8F",
+      "boundary_crc": "0x551A93B42FAB57B1",
       "device": "xcku15p-ffve1517-3-e",
       "gen_directory": "../../../../project.gen/sources_1/bd/top_level",
       "name": "top_level",
@@ -14,8 +14,7 @@
         "clock_buffer": "",
         "smartconnect": "",
         "axi4_lite_plug": "",
-        "pcie_bridge": "",
-        "one": ""
+        "pcie_bridge": ""
       },
       "smartconnect": "",
       "abm_and_smem": "",
@@ -677,6 +676,12 @@
       "dac_resetn": {
         "type": "rst",
         "direction": "O"
+      },
+      "pcie_perst_l": {
+        "direction": "I"
+      },
+      "PELLET_SW": {
+        "direction": "O"
       }
     },
     "components": {
@@ -728,6 +733,9 @@
             "direction": "O"
           },
           "clk_192": {
+            "direction": "I"
+          },
+          "sys_rst_n": {
             "direction": "I"
           }
         },
@@ -1225,9 +1233,6 @@
                 }
               }
             }
-          },
-          "one": {
-            "vlnv": "xilinx.com:inline_hdl:ilconstant:1.0"
           }
         },
         "interface_nets": {
@@ -1305,12 +1310,6 @@
               "pcie_bridge/sys_clk_gt"
             ]
           },
-          "one_dout": {
-            "ports": [
-              "one/dout",
-              "pcie_bridge/sys_rst_n"
-            ]
-          },
           "pcie_bridge_0_axi_aclk": {
             "ports": [
               "pcie_bridge/axi_aclk",
@@ -1324,6 +1323,12 @@
               "pcie_bridge/axi_aresetn",
               "sys_resetn",
               "smartconnect/aresetn"
+            ]
+          },
+          "sys_rst_n_1": {
+            "ports": [
+              "sys_rst_n",
+              "pcie_bridge/sys_rst_n"
             ]
           }
         }
@@ -7228,6 +7233,9 @@
           },
           "RES_MEAS_SW": {
             "direction": "O"
+          },
+          "PELLET_SW": {
+            "direction": "O"
           }
         },
         "components": {
@@ -8634,6 +8642,9 @@
               },
               "res_meas_sw": {
                 "direction": "O"
+              },
+              "pellet_sw": {
+                "direction": "O"
               }
             },
             "components": {
@@ -8661,10 +8672,6 @@
                       "PROTOCOL": {
                         "value": "AXI4LITE",
                         "value_src": "constant"
-                      },
-                      "FREQ_HZ": {
-                        "value": "250000000",
-                        "value_src": "user_prop"
                       },
                       "ID_WIDTH": {
                         "value": "0",
@@ -8749,26 +8756,6 @@
                       "MAX_BURST_LENGTH": {
                         "value": "1",
                         "value_src": "auto"
-                      },
-                      "CLK_DOMAIN": {
-                        "value": "top_level_xdma_0_0_axi_aclk",
-                        "value_src": "default_prop"
-                      },
-                      "NUM_READ_THREADS": {
-                        "value": "1",
-                        "value_src": "user_prop"
-                      },
-                      "NUM_WRITE_THREADS": {
-                        "value": "1",
-                        "value_src": "user_prop"
-                      },
-                      "RUSER_BITS_PER_BYTE": {
-                        "value": "0",
-                        "value_src": "user_prop"
-                      },
-                      "WUSER_BITS_PER_BYTE": {
-                        "value": "0",
-                        "value_src": "user_prop"
                       }
                     },
                     "memory_map_ref": "S_AXI",
@@ -8882,14 +8869,6 @@
                       "ASSOCIATED_RESET": {
                         "value": "resetn",
                         "value_src": "constant"
-                      },
-                      "FREQ_HZ": {
-                        "value": "250000000",
-                        "value_src": "user_prop"
-                      },
-                      "CLK_DOMAIN": {
-                        "value": "top_level_xdma_0_0_axi_aclk",
-                        "value_src": "default_prop"
                       }
                     }
                   },
@@ -8917,6 +8896,9 @@
                     "direction": "O"
                   },
                   "res_meas_sw": {
+                    "direction": "O"
+                  },
+                  "pellet_sw": {
                     "direction": "O"
                   }
                 }
@@ -9027,6 +9009,12 @@
                 "ports": [
                   "misc_ctl/otp_enable",
                   "otp_enable"
+                ]
+              },
+              "misc_ctl_pellet_sw": {
+                "ports": [
+                  "misc_ctl/pellet_sw",
+                  "pellet_sw"
                 ]
               },
               "misc_ctl_res_meas_sw": {
@@ -12842,6 +12830,12 @@
               "OTP_ENAB"
             ]
           },
+          "misc_pellet_sw": {
+            "ports": [
+              "misc/pellet_sw",
+              "PELLET_SW"
+            ]
+          },
           "misc_res_meas_sw": {
             "ports": [
               "misc/res_meas_sw",
@@ -14434,6 +14428,12 @@
           "OTP_ENAB"
         ]
       },
+      "misc_PELLET_SW": {
+        "ports": [
+          "misc/PELLET_SW",
+          "PELLET_SW"
+        ]
+      },
       "misc_RES_MEAS_SW": {
         "ports": [
           "misc/RES_MEAS_SW",
@@ -14534,6 +14534,12 @@
         "ports": [
           "uw_engine/pin_aux_rs256",
           "indy_lvds/rs256"
+        ]
+      },
+      "sys_rst_n_1": {
+        "ports": [
+          "pcie_perst_l",
+          "pcie_bridge/sys_rst_n"
         ]
       },
       "sys_smem_wen_1": {

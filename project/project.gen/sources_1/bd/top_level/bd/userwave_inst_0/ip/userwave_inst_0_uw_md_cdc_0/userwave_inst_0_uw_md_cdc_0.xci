@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "userwave_inst_0_uw_md_cdc_0",
-    "cell_name": "uw_engine/uw_md_cdc",
+    "cell_name": "uw_md_cdc",
     "component_reference": "xilinx.com:module_ref:uw_md_cdc:1.0",
     "ip_revision": "1",
     "gen_directory": ".",

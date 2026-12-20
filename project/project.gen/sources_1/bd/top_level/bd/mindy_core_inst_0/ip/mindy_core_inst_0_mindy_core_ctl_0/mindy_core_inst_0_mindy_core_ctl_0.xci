@@ -2,7 +2,7 @@
   "schema": "xilinx.com:schema:json_instance:1.0",
   "ip_inst": {
     "xci_name": "mindy_core_inst_0_mindy_core_ctl_0",
-    "cell_name": "mindy_core/mindy_core_ctl",
+    "cell_name": "mindy_core_ctl",
     "component_reference": "xilinx.com:module_ref:mindy_core_ctl:1.0",
     "ip_revision": "1",
     "gen_directory": ".",

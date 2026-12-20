@@ -48,6 +48,11 @@ set_property -dict {PACKAGE_PIN U30}          [get_ports pcie_refclk_clk_n]
 create_clock -period 10.000 -name pcie_sysclk [get_ports pcie_refclk_clk_p]
 #set_clock_groups -name group_pcie_sysclk -asynchronous -group [get_clocks pcie_sysclk]
 
+#
+# Pin that holds PCIe bridge in reset until PCI bus finishes booting
+#
+set_property -dict {PACKAGE_PIN AK29 IOSTANDARD LVCMOS12} [get_ports pcie_perst_l]
+
 
 #
 # LEDs
@@ -128,8 +133,13 @@ set_property -dict {PACKAGE_PIN A14  IOSTANDARD LVCMOS18} [get_ports RES_MEAS_SW
 #
 #  This enables a level translator for SPI pins on the sensor-chip (active low)
 #
-set_property -dict {PACKAGE_PIN A4  IOSTANDARD LVCMOS18} [get_ports LVL_TRSL_OE_N];  # IO Bank 90
+set_property -dict {PACKAGE_PIN A4  IOSTANDARD LVCMOS18} [get_ports LVL_TRSL_OE_N];
 
+
+#
+# This is used to ground the pellet
+#
+set_property -dict {PACKAGE_PIN J10  IOSTANDARD LVCMOS18} [get_ports PELLET_SW];
 
 
 #
