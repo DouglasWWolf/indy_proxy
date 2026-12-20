@@ -1243,6 +1243,16 @@
 
 
 //
+// Register:    REG_PELLET_SW
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Write a 0 to connect the silver chloride electrode to LIQ
+//              Write a 1 to ground the silver chloride electrode
+//
+#define REG_PELLET_SW                                                0x0000000000001910ULL
+
+
+//
 // Register:    AUX_ADC
 // Size:        32-bits
 // Type:        Read only
