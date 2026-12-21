@@ -1515,6 +1515,22 @@
 
 
 //
+// Register:    SYS_RESET
+// Size:        32-bits
+// Type:        Read/Write
+// Description: Place the system in reset
+//
+// Fields:
+//     NAME                           WID   POS TYPE RESET       DESCRIPTION
+//     all                            1       0 RW   0           1=Hold everything in reset
+//     uw                             1       1 RW   0           1=Hold just userwave engine and DACs in reset
+//
+#define SYS_RESET                                                    0x0000000000001d00ULL
+#define SYS_RESET_all                                                0x0100000000001d00ULL
+#define SYS_RESET_uw                                                 0x0101000000001d00ULL
+
+
+//
 // Register:    CHIP_REF_CLOCK
 // Size:        32-bits
 // Type:        Read only

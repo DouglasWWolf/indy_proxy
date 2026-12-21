@@ -1,7 +1,7 @@
 {
   "design": {
     "design_info": {
-      "boundary_crc": "0xAE783E87FE39E57A",
+      "boundary_crc": "0x5E380C97BC8855BD",
       "device": "xcku15p-ffve1517-3-e",
       "gen_directory": "../../../../project.gen/sources_1/bd/userwave",
       "name": "userwave",
@@ -21,7 +21,8 @@
       "liqi_capture": {
         "uw_liqi_capture": "",
         "uw_ltc2365": ""
-      }
+      },
+      "resetn_cdc": ""
     },
     "interface_ports": {
       "Q0_PCI": {
@@ -952,8 +953,7 @@
             "value": "S_AXI:Q1_PCI:Q0_PCI"
           },
           "ASSOCIATED_RESET": {
-            "value": "resetn",
-            "value_src": "default"
+            "value": "sys_resetn"
           },
           "CLK_DOMAIN": {
             "value": "top_level_xdma_0_0_axi_aclk"
@@ -996,7 +996,7 @@
       "refp_sw": {
         "direction": "O"
       },
-      "resetn": {
+      "sys_resetn": {
         "type": "rst",
         "direction": "I",
         "parameters": {
@@ -3555,6 +3555,18 @@
             ]
           }
         }
+      },
+      "resetn_cdc": {
+        "vlnv": "xilinx.com:ip:xpm_cdc_gen:1.0",
+        "ip_revision": "4",
+        "xci_name": "userwave_xpm_cdc_gen_0_0",
+        "xci_path": "ip/userwave_xpm_cdc_gen_0_0/userwave_xpm_cdc_gen_0_0.xci",
+        "inst_hier_path": "resetn_cdc",
+        "parameters": {
+          "CDC_TYPE": {
+            "value": "xpm_cdc_async_rst"
+          }
+        }
       }
     },
     "interface_nets": {
@@ -3618,7 +3630,8 @@
           "q1_fetcher/clk",
           "uw_md_cdc/clk",
           "uw_engine/clk",
-          "uw_ctl/clk"
+          "uw_ctl/clk",
+          "resetn_cdc/dest_clk"
         ]
       },
       "dac_channel_1": {
@@ -3665,12 +3678,18 @@
       },
       "resetn_1": {
         "ports": [
-          "resetn",
+          "resetn_cdc/dest_arst",
           "liqi_capture/resetn",
           "uw_extra_flops/resetn",
           "uw_md_cdc/resetn",
           "uw_engine/resetn",
           "uw_ctl/resetn"
+        ]
+      },
+      "sys_resetn_1": {
+        "ports": [
+          "sys_resetn",
+          "resetn_cdc/src_arst"
         ]
       },
       "uw_ctl_ctl_command": {
